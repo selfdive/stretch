@@ -40,7 +40,7 @@
   </script>
 
   <style>
-    /* 全UI要素に Zen Kaku Gothic New を強制統一（フォーム部品・ボタン・数値含む） */
+    /* 全UI要素に Zen Kaku Gothic New を強制統一 */
     *, *::before, *::after,
     html, body, button, input, select, textarea, label, span, div, p, a, li, code, pre {
       font-family: 'Zen Kaku Gothic New', sans-serif;
@@ -51,12 +51,34 @@
       font-family: 'Shippori Mincho', serif;
     }
 
-    /* 数字のブレを防ぐ等幅数字設定（フォント自体はZen Kaku Gothic Newを維持） */
+    /* 数字のブレを防ぐ等幅数字設定 */
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
 
-    /* カスタムスクロールバー（北欧ナチュラル調） */
+    /* チューナーモード時のレスポンシブ2カラム／モバイル上部固定レイアウト */
+    @media (min-width: 900px) {
+      .tuner-workspace {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        gap: 1.25rem;
+        align-items: start;
+      }
+      .tuner-video-sticky {
+        position: sticky;
+        top: 4.5rem;
+      }
+    }
+
+    @media (max-width: 899px) {
+      .tuner-video-sticky {
+        position: sticky;
+        top: 4.75rem;
+        z-index: 30;
+      }
+    }
+
+    /* カスタムスクロールバー */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -76,60 +98,44 @@
 <body class="bg-linen text-ink antialiased min-h-screen flex flex-col selection:bg-sage-light selection:text-sage-dark">
 
   <!-- =====================================================================
-       ヘッダー（PC/スマホ完全レスポンシブ ＋ スマホ・タブレット限定「Braveで開く」）
+       ヘッダー（左右レイアウト ＋ スマホ・タブレット限定「Braveで開く」）
        ===================================================================== -->
   <header class="sticky top-0 z-40 bg-linen/95 backdrop-blur-sm border-b border-sand">
-    <div class="max-w-4xl mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-      <!-- 1段目：アプリタイトル ＋ スマホ・タブレット限定「Braveで開く」ボタン -->
-      <div class="flex items-center justify-between gap-2 min-w-0">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <span class="w-8 h-8 rounded-full bg-sage text-white flex items-center justify-center shrink-0" aria-hidden="true">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c-3.5 3.5-5 7.5-5 11a5 5 0 0010 0c0-3.5-1.5-7.5-5-11z" />
-            </svg>
-          </span>
-          <h1 class="font-heading text-lg sm:text-xl font-bold tracking-wide text-ink truncate">
-            Stretch Flow Player
-          </h1>
-        </div>
-
-        <!-- スマホ・タブレット（iOS / Android）のみJSで表示 -->
-        <button
-          id="btn-open-brave-mobile"
-          type="button"
-          class="hidden sm:hidden items-center gap-1.5 px-3 py-1.5 rounded-full bg-card border border-sand hover:border-sage text-xs font-bold text-ink transition shrink-0"
-          title="広告ブロック対応のBraveブラウザで開く"
-        >
-          <!-- シンプルなライオン/シールド風SVGアイコン -->
-          <svg class="w-3.5 h-3.5 text-[#FB542B] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 2L4 5.5v6.2c0 5.1 3.4 9.8 8 11.3 4.6-1.5 8-6.2 8-11.3V5.5L12 2zm0 4.2l3.8 2.2-.9 4.3L12 15l-2.9-2.3-.9-4.3L12 6.2z"/>
+    <div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- 左：アプリタイトル（Shippori Mincho） -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-8 h-8 rounded-full bg-sage text-white flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c-3.5 3.5-5 7.5-5 11a5 5 0 0010 0c0-3.5-1.5-7.5-5-11z" />
           </svg>
-          <span>Braveで開く</span>
-        </button>
+        </span>
+        <h1 class="font-heading text-lg sm:text-xl font-bold tracking-wide text-ink truncate">
+          Stretch Flow Player
+        </h1>
       </div>
 
-      <!-- 2段目（PCでは右側）：モード切替 ＋ タブレット用「Braveで開く」 -->
-      <div class="flex items-center justify-between sm:justify-end gap-2">
-        <nav class="grid grid-cols-2 sm:flex bg-card p-1 rounded-full border border-sand w-full sm:w-auto" aria-label="表示モード切替">
+      <!-- 右：モード切替ボタン ＋ スマホ・タブレット限定「Braveで開く」ボタン -->
+      <div class="flex items-center gap-2 ml-auto">
+        <nav class="flex bg-card p-1 rounded-full border border-sand" aria-label="表示モード切替">
           <button
             id="tab-player"
             type="button"
-            class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-sage text-white transition"
+            class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-sage text-white transition"
           >
-            プレイヤー
+            ▶ プレイヤー
           </button>
           <button
             id="tab-tuner"
             type="button"
-            class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium text-muted hover:text-ink transition"
+            class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium text-muted hover:text-ink transition"
           >
-            秒数微調整
+            🎛 秒数微調整
           </button>
         </nav>
 
-        <!-- タブレット（sm幅以上のiPad / Androidタブレット）用「Braveで開く」 -->
+        <!-- iOS / Android のスマホ・タブレットでのみJSにより表示 -->
         <button
-          id="btn-open-brave-tablet"
+          id="btn-open-brave"
           type="button"
           class="hidden items-center gap-1.5 px-3.5 py-2 rounded-full bg-card border border-sand hover:border-sage text-xs font-bold text-ink transition shrink-0"
           title="広告ブロック対応のBraveブラウザで開く"
@@ -144,13 +150,13 @@
   </header>
 
   <!-- =====================================================================
-       メインコンテンツ（1カラム・シームレスフラット設計）
+       メインコンテンツ
        ===================================================================== -->
-  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-5 sm:py-7 space-y-5">
+  <main id="main-container" class="flex-1 max-w-4xl w-full mx-auto px-4 py-4 sm:py-6 space-y-4 transition-all">
 
-    <!-- 1. 姿勢・コースボリューム・部位フィルターカード -->
-    <section class="bg-card rounded-2xl border border-sand p-4 sm:p-5 space-y-4">
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <!-- 1. コース・姿勢・部位フィルターカード -->
+    <section id="filter-card" class="bg-card rounded-2xl border border-sand p-4 space-y-3.5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         <!-- 姿勢選択 -->
         <div class="space-y-1.5">
           <span class="block text-xs font-bold text-muted tracking-wider">姿勢を選ぶ</span>
@@ -158,44 +164,44 @@
             <button
               type="button"
               data-posture="seated"
-              class="posture-btn py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-sage text-white border-sage"
+              class="posture-btn py-2 px-3 rounded-xl border text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-sage text-white border-sage"
             >
               <span>🪑</span>
-              <span>座位（椅子）</span>
+              <span>座位</span>
             </button>
             <button
               type="button"
               data-posture="supine"
-              class="posture-btn py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-medium transition flex items-center justify-center gap-1.5 bg-linen text-ink border-sand hover:border-sage"
+              class="posture-btn py-2 px-3 rounded-xl border text-xs sm:text-sm font-medium transition flex items-center justify-center gap-1.5 bg-linen text-ink border-sand hover:border-sage"
             >
               <span>🛏️</span>
-              <span>仰向け（寝具）</span>
+              <span>仰向け</span>
             </button>
           </div>
         </div>
 
-        <!-- コースボリューム選択（Quick / Standard / Premium） -->
+        <!-- コース選択（Quick / Standard / Premium） -->
         <div class="space-y-1.5">
           <span class="block text-xs font-bold text-muted tracking-wider">コースを選ぶ</span>
-          <div class="grid grid-cols-3 gap-2" role="group" aria-label="コースボリューム選択">
+          <div class="grid grid-cols-3 gap-2" role="group" aria-label="コース選択">
             <button
               type="button"
               data-tier="quick"
-              class="tier-btn py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-medium transition text-center bg-linen text-ink border-sand hover:border-sage"
+              class="tier-btn py-2 px-2 rounded-xl border text-xs sm:text-sm font-medium transition text-center bg-linen text-ink border-sand hover:border-sage"
             >
               Quick
             </button>
             <button
               type="button"
               data-tier="standard"
-              class="tier-btn py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-bold transition text-center bg-sage text-white border-sage"
+              class="tier-btn py-2 px-2 rounded-xl border text-xs sm:text-sm font-bold transition text-center bg-sage text-white border-sage"
             >
               Standard
             </button>
             <button
               type="button"
               data-tier="premium"
-              class="tier-btn py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-medium transition text-center bg-linen text-ink border-sand hover:border-sage"
+              class="tier-btn py-2 px-2 rounded-xl border text-xs sm:text-sm font-medium transition text-center bg-linen text-ink border-sand hover:border-sage"
             >
               Premium
             </button>
@@ -203,209 +209,213 @@
         </div>
       </div>
 
-      <!-- 部位フィルター（横スクロールなしで綺麗に折り返すピル群） -->
-      <div class="pt-3 border-t border-sand flex flex-wrap items-center gap-2">
+      <!-- 部位フィルター -->
+      <div class="pt-3 border-t border-sand flex flex-wrap items-center gap-1.5">
         <span class="text-xs font-bold text-muted mr-1">部位：</span>
-        <button type="button" data-area="all" class="area-btn px-3 py-1.5 rounded-full text-xs font-bold bg-sage-light text-sage-dark border border-sage/30 transition">
+        <button type="button" data-area="all" class="area-btn px-3 py-1 rounded-full text-xs font-bold bg-sage-light text-sage-dark border border-sage/30 transition">
           すべて
         </button>
-        <button type="button" data-area="neck_shoulder" class="area-btn px-3 py-1.5 rounded-full text-xs font-medium bg-linen text-muted border border-sand hover:text-ink transition">
-          首・肩（胸鎖乳突筋・僧帽筋）
+        <button type="button" data-area="neck_shoulder" class="area-btn px-3 py-1 rounded-full text-xs font-medium bg-linen text-muted border border-sand hover:text-ink transition">
+          首・肩
         </button>
-        <button type="button" data-area="back_scapula" class="area-btn px-3 py-1.5 rounded-full text-xs font-medium bg-linen text-muted border border-sand hover:text-ink transition">
-          背中・肩甲骨（広背筋）
+        <button type="button" data-area="back_scapula" class="area-btn px-3 py-1 rounded-full text-xs font-medium bg-linen text-muted border border-sand hover:text-ink transition">
+          背中・肩甲骨
         </button>
-        <button type="button" data-area="relax" class="area-btn px-3 py-1.5 rounded-full text-xs font-medium bg-linen text-muted border border-sand hover:text-ink transition">
-          全身リラックス
+        <button type="button" data-area="waist_body" class="area-btn px-3 py-1 rounded-full text-xs font-medium bg-linen text-muted border border-sand hover:text-ink transition">
+          腰・全身
         </button>
       </div>
     </section>
 
     <!-- ===================================================================
-         2. プレイヤービュー（動画フレーム ＋ シームレス操作パネル ＋ キュー）
+         2. ワークスペース（プレイヤーモード時は1カラム／秒数微調整モード時は2カラム並置）
          =================================================================== -->
-    <section id="view-player" class="space-y-5">
-      <!-- 動画＆シームレスコントロール統合カード -->
-      <div class="bg-card rounded-2xl border border-sand overflow-hidden">
-        <!-- 現在の種目ヘッダー -->
-        <div class="px-4 py-3.5 sm:px-6 sm:py-4 border-b border-sand flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div class="space-y-1 min-w-0">
-            <div class="flex flex-wrap items-center gap-2">
-              <span id="player-step-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sage-light text-sage-dark">
-                1 / 8
-              </span>
-              <span id="player-muscle-badge" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-linen text-muted border border-sand">
-                胸鎖乳突筋・首
-              </span>
-              <span id="player-time-window" class="text-xs text-muted tabular-nums">
-                01:09 – 01:39
+    <div id="workspace-grid" class="space-y-4">
+
+      <!-- 【左／上部カラム】動画プレーヤー ＋ シームレス操作パネル -->
+      <div id="video-column" class="space-y-4">
+        <div class="bg-card rounded-2xl border border-sand overflow-hidden">
+          <!-- 種目情報ヘッダー -->
+          <div class="px-4 py-3 sm:px-5 sm:py-3.5 border-b border-sand flex flex-col gap-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span id="player-step-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sage-light text-sage-dark tabular-nums">
+                  1 / 12
+                </span>
+                <span id="player-muscle-badge" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-linen text-muted border border-sand">
+                  胸鎖乳突筋・首
+                </span>
+              </div>
+              <span id="player-time-window" class="text-xs font-bold text-sage-dark tabular-nums">
+                01:09 – 01:55
               </span>
             </div>
             <h2 id="player-title" class="font-heading text-base sm:text-lg font-bold text-ink leading-snug">
-              深層ネックリリース
+              深層ネックリリース（胸鎖乳突筋）
             </h2>
+            <p id="player-instruction" class="text-xs text-muted leading-relaxed">
+              背筋を軽く伸ばし、片手で鎖骨を軽く押さえながら反対側へゆっくり首を傾けます。
+            </p>
           </div>
-        </div>
 
-        <!-- 16:9 YouTube 埋め込みプレーヤー（2Dガイド一切なし） -->
-        <div class="relative w-full aspect-video bg-stone-900">
-          <div id="youtube-player" class="w-full h-full"></div>
+          <!-- 16:9 YouTube 埋め込みフレーム -->
+          <div class="relative w-full aspect-video bg-stone-900" referrerpolicy="strict-origin-when-cross-origin">
+            <div id="youtube-player" class="w-full h-full"></div>
 
-          <!-- エラー153 / 埋め込み制限時のフォールバック案内 -->
-          <div id="embed-error-overlay" class="hidden absolute inset-0 bg-linen/95 p-6 flex flex-col items-center justify-center text-center space-y-3 z-20">
-            <div class="w-10 h-10 rounded-full bg-sage-light text-sage flex items-center justify-center">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86l-7.5 13A1 1 0 003.65 18h16.7a1 1 0 00.86-1.5l-7.5-13a1 1 0 00-1.72 0z" />
-              </svg>
+            <!-- エラー153 / 埋め込み制限時フォールバックバナー -->
+            <div id="embed-error-overlay" class="hidden absolute inset-0 bg-linen/95 p-5 flex flex-col items-center justify-center text-center space-y-3 z-20">
+              <div class="w-10 h-10 rounded-full bg-sage-light text-sage flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86l-7.5 13A1 1 0 003.65 18h16.7a1 1 0 00.86-1.5l-7.5-13a1 1 0 00-1.72 0z" />
+                </svg>
+              </div>
+              <p id="embed-error-msg" class="text-sm font-bold text-ink">
+                動画の埋め込み再生が制限されています
+              </p>
+              <p class="text-xs text-muted max-w-md">
+                プレビュー環境や動画側設定により枠内再生ができない場合があります。下のボタンからYouTubeで該当秒数を直接開けます。
+              </p>
+              <a
+                id="btn-fallback-youtube"
+                href="https://www.youtube.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-sage hover:bg-sage-dark text-white text-xs sm:text-sm font-bold transition"
+              >
+                <span>YouTubeで該当秒数を開く</span>
+                <span>↗</span>
+              </a>
             </div>
-            <p id="embed-error-msg" class="text-sm font-bold text-ink">
-              この環境では動画の埋め込み再生が制限されています
-            </p>
-            <p class="text-xs text-muted max-w-md">
-              プレビュー枠や一部の動画設定では直接再生できない場合があります。下のボタンからYouTubeで該当の開始秒数を直接開けます。
-            </p>
-            <a
-              id="btn-fallback-youtube"
-              href="https://www.youtube.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-sage hover:bg-sage-dark text-white text-xs sm:text-sm font-bold transition"
-            >
-              <span>YouTubeで該当秒数を開く</span>
-              <span>↗</span>
-            </a>
           </div>
-        </div>
 
-        <!-- シームレス・フラット操作エリア（背景と自然に溶け込むライト設計・1カラム統一） -->
-        <div class="bg-linen/60 px-4 py-4 sm:px-6 sm:py-5 border-t border-sand space-y-4">
-          <!-- 残り時間 ＆ プログレスバー -->
-          <div class="space-y-2">
-            <div class="flex items-baseline justify-between">
-              <span class="text-xs sm:text-sm font-bold text-muted">残り時間</span>
-              <div class="tabular-nums">
-                <span id="remaining-time-value" class="text-2xl sm:text-3xl font-bold text-sage-dark">30.0</span>
-                <span class="text-xs sm:text-sm font-medium text-muted ml-1">秒</span>
+          <!-- シームレス操作パネル（残り時間・プログレスバー・操作ボタン） -->
+          <div class="bg-linen/60 px-4 py-3.5 sm:px-5 sm:py-4 border-t border-sand space-y-3">
+            <!-- 残り時間 ＆ 現在位置（チューナー時にも便利） -->
+            <div class="space-y-1.5">
+              <div class="flex items-baseline justify-between gap-2">
+                <div class="flex items-baseline gap-2">
+                  <span class="text-xs font-bold text-muted">残り時間</span>
+                  <span id="live-current-pos" class="hidden text-xs font-bold text-sage-dark tabular-nums">
+                    （現在: 01:09.0 / 69.0秒）
+                  </span>
+                </div>
+                <div class="tabular-nums">
+                  <span id="remaining-time-value" class="text-2xl sm:text-3xl font-bold text-sage-dark">46.0</span>
+                  <span class="text-xs font-medium text-muted ml-0.5">秒</span>
+                </div>
+              </div>
+              <div class="w-full h-2 bg-sand/70 rounded-full overflow-hidden">
+                <div id="segment-progress-bar" class="h-full bg-sage rounded-full transition-all duration-150" style="width: 0%;"></div>
               </div>
             </div>
-            <div class="w-full h-2.5 bg-sand/70 rounded-full overflow-hidden">
-              <div id="segment-progress-bar" class="h-full bg-sage rounded-full transition-all duration-150" style="width: 0%;"></div>
+
+            <!-- トランスポートボタン群 -->
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 pt-0.5">
+              <div class="grid grid-cols-3 sm:flex items-center gap-2">
+                <button
+                  id="btn-prev"
+                  type="button"
+                  class="py-2 px-3.5 rounded-full bg-card border border-sand hover:border-sage text-xs sm:text-sm font-bold text-ink transition flex items-center justify-center gap-1"
+                >
+                  <span>⏮</span>
+                  <span>前へ</span>
+                </button>
+
+                <button
+                  id="btn-play-pause"
+                  type="button"
+                  class="py-2 px-5 rounded-full bg-sage hover:bg-sage-dark text-white text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 min-w-[112px]"
+                >
+                  <span id="play-pause-icon">▶</span>
+                  <span id="play-pause-label">再生</span>
+                </button>
+
+                <button
+                  id="btn-next"
+                  type="button"
+                  class="py-2 px-3.5 rounded-full bg-card border border-sand hover:border-sage text-xs sm:text-sm font-bold text-ink transition flex items-center justify-center gap-1"
+                >
+                  <span>次へ</span>
+                  <span>⏭</span>
+                </button>
+              </div>
+
+              <label class="inline-flex items-center justify-center sm:justify-end gap-2 cursor-pointer select-none py-1">
+                <input
+                  id="chk-auto-next"
+                  type="checkbox"
+                  checked
+                  class="w-4 h-4 rounded border-sand text-sage focus:ring-sage accent-[#4A6B5D]"
+                >
+                <span class="text-xs sm:text-sm font-medium text-ink">次動画へ自動で</span>
+              </label>
             </div>
           </div>
+        </div>
 
-          <!-- コントロールボタン群（PC大画面でもスマホでも1カラムで崩れない配置） -->
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-1">
-            <div class="grid grid-cols-3 sm:flex items-center gap-2 sm:gap-3">
-              <button
-                id="btn-prev"
-                type="button"
-                class="py-2.5 px-4 rounded-full bg-card border border-sand hover:border-sage text-xs sm:text-sm font-bold text-ink transition flex items-center justify-center gap-1"
-              >
-                <span>⏮</span>
-                <span>前へ</span>
-              </button>
-
-              <button
-                id="btn-play-pause"
-                type="button"
-                class="py-2.5 px-6 rounded-full bg-sage hover:bg-sage-dark text-white text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 min-w-[116px]"
-              >
-                <span id="play-pause-icon">▶</span>
-                <span id="play-pause-label">再生</span>
-              </button>
-
-              <button
-                id="btn-next"
-                type="button"
-                class="py-2.5 px-4 rounded-full bg-card border border-sand hover:border-sage text-xs sm:text-sm font-bold text-ink transition flex items-center justify-center gap-1"
-              >
-                <span>次へ</span>
-                <span>⏭</span>
-              </button>
-            </div>
-
-            <!-- 自動進行チェックボックス -->
-            <label class="inline-flex items-center justify-center sm:justify-end gap-2 cursor-pointer select-none py-1">
-              <input
-                id="chk-auto-next"
-                type="checkbox"
-                checked
-                class="w-4 h-4 rounded border-sand text-sage focus:ring-sage accent-[#4A6B5D]"
-              >
-              <span class="text-xs sm:text-sm font-medium text-ink">次動画へ自動で</span>
-            </label>
+        <!-- プレイヤーモード時に表示されるプレイリスト一覧 -->
+        <div id="player-playlist-card" class="bg-card rounded-2xl border border-sand p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-heading text-base font-bold text-ink">コース内のストレッチ一覧</h3>
+            <span id="playlist-count-label" class="text-xs text-muted tabular-nums">全 12 区間</span>
           </div>
+          <div id="playlist-container" class="divide-y divide-sand/70"></div>
         </div>
       </div>
 
-      <!-- プレイリストキュー一覧 -->
-      <div class="bg-card rounded-2xl border border-sand p-4 sm:p-5 space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="font-heading text-base font-bold text-ink">現在のプレイリスト</h3>
-          <span id="playlist-count-label" class="text-xs text-muted tabular-nums">全 8 区間</span>
-        </div>
-        <div id="playlist-container" class="divide-y divide-sand/70"></div>
-      </div>
-    </section>
-
-    <!-- ===================================================================
-         3. 秒数微調整（チューナー）ビュー
-         =================================================================== -->
-    <section id="view-tuner" class="hidden space-y-5">
-      <div class="bg-card rounded-2xl border border-sand p-4 sm:p-6 space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-sand pb-3.5">
-          <div>
-            <h2 class="font-heading text-base sm:text-lg font-bold text-ink">区間タイムスタンプ微調整</h2>
-            <p class="text-xs text-muted mt-0.5">動画を見ながら1秒単位で開始・終了位置を調整できます（端末に自動保存）。</p>
+      <!-- 【右／下部カラム】区間タイムスタンプ微調整パネル（秒数微調整モード時に動画と並置表示） -->
+      <aside id="tuner-column" class="hidden space-y-4">
+        <div class="bg-card rounded-2xl border border-sand p-4 sm:p-5 space-y-4">
+          <!-- チューナーヘッダー -->
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sand pb-3">
+            <div>
+              <h2 class="font-heading text-base font-bold text-ink">区間タイムスタンプ微調整</h2>
+              <p class="text-[11px] text-muted mt-0.5">映像を見ながら開始・終了秒を微調整（自動保存）</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button
+                id="btn-reset-current"
+                type="button"
+                class="px-3 py-1.5 rounded-full bg-linen border border-sand hover:border-sage text-xs font-bold text-ink transition"
+                title="現在表示中の動画・区間だけを初期値に戻す"
+              >
+                初期値
+              </button>
+              <button
+                id="btn-copy-config"
+                type="button"
+                class="px-3.5 py-1.5 rounded-full bg-sage hover:bg-sage-dark text-white text-xs font-bold transition"
+              >
+                設定データをコピー
+              </button>
+            </div>
           </div>
-          <div class="flex items-center gap-2">
-            <!-- 現在の動画・区間のみを初期値に戻すボタン -->
-            <button
-              id="btn-reset-current"
-              type="button"
-              class="px-3.5 py-2 rounded-full bg-linen border border-sand hover:border-sage text-xs font-bold text-ink transition"
-            >
-              初期値
-            </button>
-            <!-- 調整済みJSONデータをクリップボードへコピー -->
-            <button
-              id="btn-copy-config"
-              type="button"
-              class="px-4 py-2 rounded-full bg-sage hover:bg-sage-dark text-white text-xs font-bold transition"
-            >
-              設定データをコピー
-            </button>
-          </div>
-        </div>
 
-        <!-- 調整対象の区間セレクタ -->
-        <div class="space-y-1.5">
-          <label for="tuner-segment-select" class="block text-xs font-bold text-muted">調整する区間を選択</label>
-          <select
-            id="tuner-segment-select"
-            class="w-full rounded-xl border border-sand bg-linen px-3.5 py-2.5 text-xs sm:text-sm font-medium text-ink focus:outline-none focus:border-sage"
-          ></select>
-        </div>
-
-        <!-- 開始秒・終了秒コントロール -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <!-- 開始秒 -->
-          <div class="bg-linen/70 rounded-xl border border-sand p-4 space-y-3">
+          <!-- 開始秒（startSec）調整ブロック -->
+          <div class="bg-linen/70 rounded-xl border border-sand p-3.5 space-y-2.5">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-ink">開始秒（startSec）</span>
-              <span id="tuner-start-formatted" class="text-xs font-bold text-sage-dark tabular-nums">01:09</span>
+              <span id="tuner-start-formatted" class="text-xs font-bold text-sage-dark tabular-nums">01:09.0</span>
             </div>
-            <div class="flex items-center gap-2">
-              <button type="button" id="btn-start-minus" class="w-10 h-10 rounded-full bg-card border border-sand hover:border-sage text-sm font-bold text-ink transition shrink-0">-1秒</button>
+
+            <!-- -5s / -1s / -0.5s / 数値入力 / +0.5s / +1s / +5s -->
+            <div class="grid grid-cols-7 gap-1 items-center">
+              <button type="button" data-adjust="start" data-delta="-5" class="adj-btn py-1.5 rounded-lg bg-card border border-sand hover:border-sage text-[11px] font-bold text-ink tabular-nums transition">-5</button>
+              <button type="button" data-adjust="start" data-delta="-1" class="adj-btn py-1.5 rounded-lg bg-card border border-sand hover:border-sage text-[11px] font-bold text-ink tabular-nums transition">-1</button>
+              <button type="button" data-adjust="start" data-delta="-0.5" class="adj-btn py-1.5 rounded-lg bg-card border border-sand hover:border-sage text-[11px] font-bold text-ink tabular-nums transition">-0.5</button>
               <input
                 id="input-start-sec"
                 type="number"
                 min="0"
-                step="1"
-                class="w-full text-center rounded-xl border border-sand bg-card py-2 text-base font-bold text-ink tabular-nums focus:outline-none focus:border-sage"
+                step="0.5"
+                aria-label="開始秒"
+                class="w-full text-center rounded-lg border border-sand bg-card py-1.5 text-xs sm:text-sm font-bold text-ink tabular-nums focus:outline-none focus:border-sage"
               >
-              <button type="button" id="btn-start-plus" class="w-10 h-10 rounded-full bg-card border border-sand hover:border-sage text-sm font-bold text-ink transition shrink-0">+1秒</button>
+              <button type="button" data-adjust="start" data-delta="0.5" class="adj-btn py-1.5 rounded-lg bg-card border border-sand hover:border-sage text-[11px] font-bold text-ink tabular-nums transition">+0.5</button>
+              <button type="button" data-adjust="start" data-delta="1" class="adj-btn py-1.5 rounded-lg bg-card border border-sand hover:border-sage text-[11px] font-bold text-ink tabular-nums transition">+1</button>
+              <button type="button" data-adjust="start" data-delta="5" class="adj-btn py-1.5 rounded-lg bg-card border border-sand hover:border-sage text-[11px] font-bold text-ink tabular-nums transition">+5</button>
             </div>
+
             <button
               id="btn-capture-start"
               type="button"
@@ -415,23 +425,30 @@
             </button>
           </div>
 
-          <!-- 終了秒 -->
-          <div class="bg-linen/70 rounded-xl border border-sand p-4 space-y-3">
+          <!-- 終了秒（endSec）調整ブロック -->
+          <div class="bg-linen/70 rounded-xl border border-sand p-3.5 space-y-2.5">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-ink">終了秒（endSec）</span>
-              <span id="tuner-end-formatted" class="text-xs font-bold text-sage-dark tabular-nums">01:39</span>
+              <span id="tuner-end-formatted" class="text-xs font-bold text-sage-dark tabular-nums">01:55.0</span>
             </div>
-            <div class="flex items-center gap-2">
-              <button type="button" id="btn-end-minus" class="w-10 h-10 rounded-full bg-card border border-sand hover:border-sage text-sm font-bold text-ink transition shrink-0">-1秒</button>
+
+            <div class="grid grid-cols-7 gap-1 items-center">
+              <button type="button" data-adjust="end" data-delta="-5" class="adj-btn py-1.5 rounded-lg bg-card border border-sand hover:border-sage text-[11px] font-bold text-ink tabular-nums transition">-5</button>
+              <button type="button" data-adjust="end" data-delta="-1" class="adj-btn py-1.5 rounded-lg bg-card border border-sand hover:border-sage text-[11px] font-bold text-ink tabular-nums transition">-1</button>
+              <button type="button" data-adjust="end" data-delta="-0.5" class="adj-btn py-1.5 rounded-lg bg-card border border-sand hover:border-sage text-[11px] font-bold text-ink tabular-nums transition">-0.5</button>
               <input
                 id="input-end-sec"
                 type="number"
-                min="1"
-                step="1"
-                class="w-full text-center rounded-xl border border-sand bg-card py-2 text-base font-bold text-ink tabular-nums focus:outline-none focus:border-sage"
+                min="0.5"
+                step="0.5"
+                aria-label="終了秒"
+                class="w-full text-center rounded-lg border border-sand bg-card py-1.5 text-xs sm:text-sm font-bold text-ink tabular-nums focus:outline-none focus:border-sage"
               >
-              <button type="button" id="btn-end-plus" class="w-10 h-10 rounded-full bg-card border border-sand hover:border-sage text-sm font-bold text-ink transition shrink-0">+1秒</button>
+              <button type="button" data-adjust="end" data-delta="0.5" class="adj-btn py-1.5 rounded-lg bg-card border border-sand hover:border-sage text-[11px] font-bold text-ink tabular-nums transition">+0.5</button>
+              <button type="button" data-adjust="end" data-delta="1" class="adj-btn py-1.5 rounded-lg bg-card border border-sand hover:border-sage text-[11px] font-bold text-ink tabular-nums transition">+1</button>
+              <button type="button" data-adjust="end" data-delta="5" class="adj-btn py-1.5 rounded-lg bg-card border border-sand hover:border-sage text-[11px] font-bold text-ink tabular-nums transition">+5</button>
             </div>
+
             <button
               id="btn-capture-end"
               type="button"
@@ -440,39 +457,48 @@
               現在位置を終了秒にセット
             </button>
           </div>
-        </div>
 
-        <!-- この区間を頭出しテスト再生するボタン -->
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
-          <span id="tuner-duration-summary" class="text-xs text-muted tabular-nums">
-            この区間の長さ：30秒
-          </span>
-          <button
-            id="btn-tuner-preview"
-            type="button"
-            class="w-full sm:w-auto px-5 py-2.5 rounded-full bg-sage hover:bg-sage-dark text-white text-xs sm:text-sm font-bold transition"
-          >
-            この秒数で頭出し再生テスト ▶
-          </button>
-        </div>
+          <!-- 頭出し確認ボタン ＆ 区間長さ表示 -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <span id="tuner-duration-summary" class="text-xs font-medium text-muted tabular-nums">
+              この区間の長さ：46.0秒
+            </span>
+            <button
+              id="btn-tuner-preview"
+              type="button"
+              class="px-4 py-2 rounded-full bg-sage hover:bg-sage-dark text-white text-xs font-bold transition"
+            >
+              開始秒から頭出し再生 ▶
+            </button>
+          </div>
 
-        <!-- 最下部にひっそり配置する「全区間を初期化」ボタン -->
-        <div class="pt-6 mt-4 border-t border-sand/70 flex justify-end">
-          <button
-            id="btn-open-reset-all-modal"
-            type="button"
-            class="text-[11px] text-muted/80 hover:text-ink underline underline-offset-4 py-1 px-2 transition"
-          >
-            全区間を初期化
-          </button>
-        </div>
-      </div>
-    </section>
+          <!-- 区間リスト（そのままタップで切替可能） -->
+          <div class="pt-3 border-t border-sand space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-muted">調整する区間を切り替え</span>
+              <span id="tuner-list-count" class="text-[11px] text-muted tabular-nums">12 件</span>
+            </div>
+            <div id="tuner-segment-list" class="max-h-56 overflow-y-auto divide-y divide-sand/70 border border-sand rounded-xl bg-linen/40"></div>
+          </div>
 
+          <!-- 最下部にひっそり配置する「全区間を初期化」 -->
+          <div class="pt-3 border-t border-sand/60 flex justify-end">
+            <button
+              id="btn-open-reset-all-modal"
+              type="button"
+              class="text-[11px] text-muted/80 hover:text-ink underline underline-offset-4 py-1 px-2 transition"
+            >
+              全区間を初期化
+            </button>
+          </div>
+        </div>
+      </aside>
+
+    </div>
   </main>
 
   <!-- =====================================================================
-       モーダル1：全区間初期化の確認ポップアップ（OK / NO）
+       モーダル1：全区間初期化の確認ポップアップ（NO / OK）
        ===================================================================== -->
   <div id="modal-reset-all" class="hidden fixed inset-0 z-50 bg-ink/40 backdrop-blur-[1px] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-reset-title">
     <div class="bg-card border border-sand rounded-2xl max-w-sm w-full p-5 sm:p-6 space-y-4">
@@ -552,64 +578,65 @@
     // =========================================================================
     // 1. 厳選ストレッチ動画データベース（全35区間・同一ID連続配置で広告軽減）
     // =========================================================================
-    const STORAGE_KEY = 'stretch_flow_timings_v2';
+    const STORAGE_KEY = 'stretch_flow_timings_v3';
 
     const DEFAULT_SEGMENTS = [
-      // --- 座位（椅子）：首・肩 ---
-      { id: 's-neck-1', posture: 'seated', area: 'neck_shoulder', tiers: ['quick', 'standard', 'premium'], title: '深層ネックリリース（胸鎖乳突筋）', muscle: '胸鎖乳突筋・首', videoId: 'SbazBe5Kp14', startSec: 69, endSec: 115 },
-      { id: 's-neck-2', posture: 'seated', area: 'neck_shoulder', tiers: ['quick', 'standard', 'premium'], title: '後頭下筋群・スマホ首ほぐし', muscle: '後頭下筋・首', videoId: 'SbazBe5Kp14', startSec: 135, endSec: 185 },
-      { id: 's-neck-3', posture: 'seated', area: 'neck_shoulder', tiers: ['standard', 'premium'], title: '僧帽筋上部・斜め前ストレッチ', muscle: '僧帽筋上部', videoId: 'SbazBe5Kp14', startSec: 210, endSec: 260 },
-      { id: 's-neck-4', posture: 'seated', area: 'neck_shoulder', tiers: ['premium'], title: '首サイド＆鎖骨下リンパ解放', muscle: '斜角筋・鎖骨下', videoId: 'SbazBe5Kp14', startSec: 280, endSec: 330 },
+      // --- 座位：首・肩 (4区間) ---
+      { id: 's-neck-1', posture: 'seated', area: 'neck_shoulder', tiers: ['quick', 'standard', 'premium'], title: '深層ネックリリース（胸鎖乳突筋）', muscle: '胸鎖乳突筋・首', instruction: '背筋を軽く伸ばし、片手で鎖骨を押さえながら反対側へゆっくり首を傾けます。', videoId: 'SbazBe5Kp14', startSec: 69, endSec: 115 },
+      { id: 's-neck-2', posture: 'seated', area: 'neck_shoulder', tiers: ['quick', 'standard', 'premium'], title: '後頭下筋群・スマホ首ほぐし', muscle: '後頭下筋・首', instruction: '後頭部のくぼみに親指を当て、顎を軽く引きながら上を向いて深呼吸します。', videoId: 'SbazBe5Kp14', startSec: 135, endSec: 185 },
+      { id: 's-neck-3', posture: 'seated', area: 'neck_shoulder', tiers: ['standard', 'premium'], title: '僧帽筋上部・斜め前ストレッチ', muscle: '僧帽筋上部', instruction: '片手を頭の後ろに添え、斜め前方向へ重みだけで首の後ろ側を伸ばします。', videoId: 'SbazBe5Kp14', startSec: 210, endSec: 260 },
+      { id: 's-neck-4', posture: 'seated', area: 'neck_shoulder', tiers: ['premium'], title: '首サイド＆鎖骨下リンパ解放', muscle: '斜角筋・鎖骨下', instruction: '鎖骨の下を優しくさすりながら、首をゆっくり左右に回して緊張を解きます。', videoId: 'SbazBe5Kp14', startSec: 280, endSec: 330 },
 
-      // --- 座位（椅子）：背中・肩甲骨 ---
-      { id: 's-back-1', posture: 'seated', area: 'back_scapula', tiers: ['quick', 'standard', 'premium'], title: '椅子で肩甲骨はがし・内転エクササイズ', muscle: '菱形筋・肩甲骨', videoId: '8FJqccAkcm0', startSec: 45, endSec: 95 },
-      { id: 's-back-2', posture: 'seated', area: 'back_scapula', tiers: ['quick', 'standard', 'premium'], title: '巻き肩リセット・胸郭オープン', muscle: '大胸筋・肩甲骨', videoId: '8FJqccAkcm0', startSec: 110, endSec: 165 },
-      { id: 's-back-3', posture: 'seated', area: 'back_scapula', tiers: ['standard', 'premium'], title: '肩甲骨まわし＆可動域アップ', muscle: '肩甲挙筋・僧帽筋', videoId: '8FJqccAkcm0', startSec: 190, endSec: 245 },
-      { id: 's-back-4', posture: 'seated', area: 'back_scapula', tiers: ['standard', 'premium'], title: '座ったまま広背筋サイドストレッチ', muscle: '広背筋・体側', videoId: 'X5_INp936zc', startSec: 60, endSec: 115 },
-      { id: 's-back-5', posture: 'seated', area: 'back_scapula', tiers: ['premium'], title: '背もたれ活用・胸椎伸展ストレッチ', muscle: '脊柱起立筋・胸椎', videoId: 'X5_INp936zc', startSec: 130, endSec: 185 },
-      { id: 's-back-6', posture: 'seated', area: 'back_scapula', tiers: ['premium'], title: '背中丸め＆キャットアンドカウ座位版', muscle: '広背筋・脊柱', videoId: 'X5_INp936zc', startSec: 205, endSec: 260 },
+      // --- 座位：背中・肩甲骨 (6区間) ---
+      { id: 's-back-1', posture: 'seated', area: 'back_scapula', tiers: ['quick', 'standard', 'premium'], title: '椅子で肩甲骨はがし・内転エクササイズ', muscle: '菱形筋・肩甲骨', instruction: '両肘を曲げて後ろへ引き、左右の肩甲骨を背骨にギュッと寄せて5秒キープします。', videoId: '8FJqccAkcm0', startSec: 45, endSec: 95 },
+      { id: 's-back-2', posture: 'seated', area: 'back_scapula', tiers: ['quick', 'standard', 'premium'], title: '巻き肩リセット・胸郭オープン', muscle: '大胸筋・肩甲骨', instruction: '背中の後ろで手を組み、胸を斜め上へ引き上げながらゆったり呼吸します。', videoId: '8FJqccAkcm0', startSec: 110, endSec: 165 },
+      { id: 's-back-3', posture: 'seated', area: 'back_scapula', tiers: ['standard', 'premium'], title: '肩甲骨まわし＆可動域アップ', muscle: '肩甲挙筋・僧帽筋', instruction: '両指先を肩に置き、肘で大きな円を描くように前回し・後ろ回しを行います。', videoId: '8FJqccAkcm0', startSec: 190, endSec: 245 },
+      { id: 's-back-4', posture: 'seated', area: 'back_scapula', tiers: ['standard', 'premium'], title: '座ったまま広背筋サイドストレッチ', muscle: '広背筋・体側', instruction: '片腕を真上に伸ばし、息を吐きながら真横へ倒して脇の下から腰まで伸ばします。', videoId: 'X5_INp936zc', startSec: 60, endSec: 115 },
+      { id: 's-back-5', posture: 'seated', area: 'back_scapula', tiers: ['premium'], title: '背もたれ活用・胸椎伸展ストレッチ', muscle: '脊柱起立筋・胸椎', instruction: '頭の後ろで手を組み、背もたれに背中を預けながら胸を天井へ開きます。', videoId: 'X5_INp936zc', startSec: 130, endSec: 185 },
+      { id: 's-back-6', posture: 'seated', area: 'back_scapula', tiers: ['premium'], title: 'キャット＆カウ座位バージョン', muscle: '広背筋・脊柱', instruction: '両手を膝に置き、息を吐きながらおへそを覗き込むように背中を丸めます。', videoId: 'X5_INp936zc', startSec: 205, endSec: 260 },
 
-      // --- 座位（椅子）：全身リラックス ---
-      { id: 's-rel-1', posture: 'seated', area: 'relax', tiers: ['quick', 'standard', 'premium'], title: '深呼吸とともに首肩の力を抜くフロー', muscle: '僧帽筋・横隔膜', videoId: 'EYqPH91q5nE', startSec: 50, endSec: 105 },
-      { id: 's-rel-2', posture: 'seated', area: 'relax', tiers: ['standard', 'premium'], title: '体側伸ばし＆自律神経リセット呼吸', muscle: '広背筋・肋間筋', videoId: 'EYqPH91q5nE', startSec: 120, endSec: 180 },
-      { id: 's-rel-3', posture: 'seated', area: 'relax', tiers: ['premium'], title: '座位ツイストで背骨まわりを緩める', muscle: '脊柱・腰背部', videoId: 'EYqPH91q5nE', startSec: 200, endSec: 260 },
-      { id: 's-rel-4', posture: 'seated', area: 'relax', tiers: ['quick', 'standard', 'premium'], title: 'デスク合間の1分肩リセット呼吸', muscle: '三角筋・僧帽筋', videoId: '4pKly2JojMw', startSec: 40, endSec: 95 },
-      { id: 's-rel-5', posture: 'seated', area: 'relax', tiers: ['standard', 'premium'], title: '腕と肩甲骨の脱力スイング', muscle: '肩甲帯全体', videoId: '4pKly2JojMw', startSec: 115, endSec: 170 },
-      { id: 's-rel-6', posture: 'seated', area: 'relax', tiers: ['premium'], title: '仕上げの静かな腹式呼吸＆姿勢整え', muscle: '体幹・自律神経', videoId: '4pKly2JojMw', startSec: 190, endSec: 245 },
+      // --- 座位：腰・全身 (6区間) ---
+      { id: 's-body-1', posture: 'seated', area: 'waist_body', tiers: ['quick', 'standard', 'premium'], title: '深呼吸とともに首肩の力を抜くフロー', muscle: '僧帽筋・横隔膜', instruction: '両肩を耳に近づけるようにすくめ、息を吐きながらストンと一気に脱力します。', videoId: 'EYqPH91q5nE', startSec: 50, endSec: 105 },
+      { id: 's-body-2', posture: 'seated', area: 'waist_body', tiers: ['standard', 'premium'], title: '体側伸ばし＆腰まわりリセット呼吸', muscle: '腰方形筋・広背筋', instruction: '座面を片手で掴み、反対の手を頭上へ伸ばして腰の横から体側を気持ちよく伸ばします。', videoId: 'EYqPH91q5nE', startSec: 120, endSec: 180 },
+      { id: 's-body-3', posture: 'seated', area: 'waist_body', tiers: ['premium'], title: '座位ツイストで背骨と腰を緩める', muscle: '脊柱・腰背部', instruction: '背筋を伸ばしたまま息を吐き、背もたれを持ってゆっくり後ろを振り返ります。', videoId: 'EYqPH91q5nE', startSec: 200, endSec: 260 },
+      { id: 's-body-4', posture: 'seated', area: 'waist_body', tiers: ['quick', 'standard', 'premium'], title: 'デスク合間の1分全身リセット呼吸', muscle: '体幹・僧帽筋', instruction: '両腕を大きく広げて胸いっぱいに息を吸い、ゆっくり細く長く吐き切ります。', videoId: '4pKly2JojMw', startSec: 40, endSec: 95 },
+      { id: 's-body-5', posture: 'seated', area: 'waist_body', tiers: ['standard', 'premium'], title: '骨盤ゆらし＆腰の重だるさ解消', muscle: '骨盤周囲・多裂筋', instruction: '椅子に浅く腰掛け、骨盤を前後にゆっくり傾けて腰まわりの緊張を解きます。', videoId: '4pKly2JojMw', startSec: 115, endSec: 170 },
+      { id: 's-body-6', posture: 'seated', area: 'waist_body', tiers: ['premium'], title: '仕上げの静かな腹式呼吸＆姿勢整え', muscle: '体幹・自律神経', instruction: 'お腹に手を当て、吸う息でお腹が膨らみ吐く息で凹むリズムを静かに味わいます。', videoId: '4pKly2JojMw', startSec: 190, endSec: 245 },
 
-      // --- 仰向け（ベッド・布団）：首・肩 ---
-      { id: 'l-neck-1', posture: 'supine', area: 'neck_shoulder', tiers: ['quick', 'standard', 'premium'], title: '仰向け・後頭部ゆらし首筋リリース', muscle: '後頭下筋・胸鎖乳突筋', videoId: 'g_tea8ZNk5A', startSec: 35, endSec: 90 },
-      { id: 'l-neck-2', posture: 'supine', area: 'neck_shoulder', tiers: ['quick', 'standard', 'premium'], title: '寝たまま顎引き＆首裏ストレッチ', muscle: '頸部伸筋群', videoId: 'g_tea8ZNk5A', startSec: 105, endSec: 160 },
-      { id: 'l-neck-3', posture: 'supine', area: 'neck_shoulder', tiers: ['standard', 'premium'], title: '肩の力を抜く仰向けアームサークル', muscle: '僧帽筋・三角筋', videoId: 'g_tea8ZNk5A', startSec: 180, endSec: 235 },
-      { id: 'l-neck-4', posture: 'supine', area: 'neck_shoulder', tiers: ['premium'], title: '大胸筋オープン・T字リラックス', muscle: '大胸筋・前鋸筋', videoId: 'g_tea8ZNk5A', startSec: 255, endSec: 310 },
+      // --- 仰向け：首・肩 (4区間) ---
+      { id: 'l-neck-1', posture: 'supine', area: 'neck_shoulder', tiers: ['quick', 'standard', 'premium'], title: '仰向け・後頭部ゆらし首筋リリース', muscle: '後頭下筋・胸鎖乳突筋', instruction: '仰向けで力を抜き、頭を左右に小さくゆっくり転がして首の付け根を緩めます。', videoId: 'g_tea8ZNk5A', startSec: 35, endSec: 90 },
+      { id: 'l-neck-2', posture: 'supine', area: 'neck_shoulder', tiers: ['quick', 'standard', 'premium'], title: '寝たまま顎引き＆首裏ストレッチ', muscle: '頸部伸筋群', instruction: '後頭部を寝具に軽く押し当てながら顎を引き、首の後ろを長く伸ばします。', videoId: 'g_tea8ZNk5A', startSec: 105, endSec: 160 },
+      { id: 'l-neck-3', posture: 'supine', area: 'neck_shoulder', tiers: ['standard', 'premium'], title: '肩の力を抜く仰向けアームサークル', muscle: '僧帽筋・三角筋', instruction: '両腕を天井へ伸ばし、肩甲骨ごと小さな円を描くようにゆっくり回します。', videoId: 'g_tea8ZNk5A', startSec: 180, endSec: 235 },
+      { id: 'l-neck-4', posture: 'supine', area: 'neck_shoulder', tiers: ['premium'], title: '大胸筋オープン・T字リラックス', muscle: '大胸筋・前鋸筋', instruction: '両腕を真横にT字に開き、手のひらを上に向けて胸と肩の前側を自然に広げます。', videoId: 'g_tea8ZNk5A', startSec: 255, endSec: 310 },
 
-      // --- 仰向け（ベッド・布団）：背中・肩甲骨 ---
-      { id: 'l-back-1', posture: 'supine', area: 'back_scapula', tiers: ['quick', 'standard', 'premium'], title: '仰向けバンザイ伸び・広背筋リリース', muscle: '広背筋・肩甲骨', videoId: 'sTANio_2E0Q', startSec: 40, endSec: 95 },
-      { id: 'l-back-2', posture: 'supine', area: 'back_scapula', tiers: ['quick', 'standard', 'premium'], title: '寝たまま肩甲骨スライド＆脱力', muscle: '菱形筋・前鋸筋', videoId: 'sTANio_2E0Q', startSec: 110, endSec: 165 },
-      { id: 'l-back-3', posture: 'supine', area: 'back_scapula', tiers: ['standard', 'premium'], title: 'ワニのポーズ・背中と腰のやさしいツイスト', muscle: '広背筋・脊柱起立筋', videoId: 'sTANio_2E0Q', startSec: 185, endSec: 245 },
-      { id: 'l-back-4', posture: 'supine', area: 'back_scapula', tiers: ['standard', 'premium'], title: '両膝抱え込み・背中全体のゆらしほぐし', muscle: '背筋群・腰背部', videoId: 'sTANio_2E0Q', startSec: 265, endSec: 320 },
-      { id: 'l-back-5', posture: 'supine', area: 'back_scapula', tiers: ['premium'], title: '仰向けスレッド・ザ・ニードル肩甲骨裏伸ばし', muscle: '僧帽筋中部・広背筋', videoId: 'v7AYKMP6rOE', startSec: 95, endSec: 150 },
-      { id: 'l-back-6', posture: 'supine', area: 'back_scapula', tiers: ['premium'], title: '胸を開いて深い呼吸を入れる背骨リセット', muscle: '胸椎・肩甲骨周囲', videoId: 'v7AYKMP6rOE', startSec: 170, endSec: 225 },
+      // --- 仰向け：背中・肩甲骨 (6区間) ---
+      { id: 'l-back-1', posture: 'supine', area: 'back_scapula', tiers: ['quick', 'standard', 'premium'], title: '仰向けバンザイ伸び・広背筋リリース', muscle: '広背筋・肩甲骨', instruction: '両手を組んで頭上へバンザイし、かかとと指先で上下に気持ちよく伸び合います。', videoId: 'sTANio_2E0Q', startSec: 40, endSec: 95 },
+      { id: 'l-back-2', posture: 'supine', area: 'back_scapula', tiers: ['quick', 'standard', 'premium'], title: '寝たまま肩甲骨スライド＆脱力', muscle: '菱形筋・前鋸筋', instruction: '両腕を前ならえして天井へ突き出し、息を吐きながらストンと肩を床に落とします。', videoId: 'sTANio_2E0Q', startSec: 110, endSec: 165 },
+      { id: 'l-back-3', posture: 'supine', area: 'back_scapula', tiers: ['standard', 'premium'], title: 'ワニのポーズ・背中と腰のやさしいツイスト', muscle: '広背筋・脊柱起立筋', instruction: '両膝を立てて左右へゆっくり倒し、背骨から腰にかけて心地よく捻ります。', videoId: 'sTANio_2E0Q', startSec: 185, endSec: 245 },
+      { id: 'l-back-4', posture: 'supine', area: 'back_scapula', tiers: ['standard', 'premium'], title: '両膝抱え込み・背中全体のゆらしほぐし', muscle: '背筋群・腰背部', instruction: '両膝を胸の前で抱え、左右にゆらゆら揺れて背中の筋肉を優しくマッサージします。', videoId: 'sTANio_2E0Q', startSec: 265, endSec: 320 },
+      { id: 'l-back-5', posture: 'supine', area: 'back_scapula', tiers: ['premium'], title: '仰向け肩甲骨裏ハグストレッチ', muscle: '僧帽筋中部・広背筋', instruction: '自分の肩を抱くように腕をクロスし、息を吐きながら肩甲骨の間を広く開きます。', videoId: 'v7AYKMP6rOE', startSec: 95, endSec: 150 },
+      { id: 'l-back-6', posture: 'supine', area: 'back_scapula', tiers: ['premium'], title: '胸を開いて深い呼吸を入れる背骨リセット', muscle: '胸椎・肩甲骨周囲', instruction: '肘を軽く曲げてW字に開き、背中全体が寝具に沈み込む感覚を味わいます。', videoId: 'v7AYKMP6rOE', startSec: 170, endSec: 225 },
 
-      // --- 仰向け（ベッド・布団）：全身リラックス ---
-      { id: 'l-rel-1', posture: 'supine', area: 'relax', tiers: ['quick', 'standard', 'premium'], title: 'ベッドの上で全身脱力スキャン呼吸', muscle: '全身・自律神経', videoId: 'v7AYKMP6rOE', startSec: 250, endSec: 310 },
-      { id: 'l-rel-2', posture: 'supine', area: 'relax', tiers: ['standard', 'premium'], title: 'ガス抜きのポーズで腰と背中を緩める', muscle: '腰背部・股関節', videoId: 'v7AYKMP6rOE', startSec: 330, endSec: 390 },
-      { id: 'l-rel-3', posture: 'supine', area: 'relax', tiers: ['premium'], title: 'ハッピーベイビー風・骨盤と背中の解放', muscle: '広背筋下部・骨盤帯', videoId: 'v7AYKMP6rOE', startSec: 410, endSec: 470 },
-      { id: 'l-rel-4', posture: 'supine', area: 'relax', tiers: ['quick', 'standard', 'premium'], title: '就寝前・肩と首の重みを手放す呼吸', muscle: '僧帽筋・横隔膜', videoId: 'EYqPH91q5nE', startSec: 280, endSec: 335 },
-      { id: 'l-rel-5', posture: 'supine', area: 'relax', tiers: ['standard', 'premium'], title: '仰向け体側伸ばし（バナナポーズ）', muscle: '広背筋・脇腹', videoId: 'EYqPH91q5nE', startSec: 350, endSec: 405 },
-      { id: 'l-rel-6', posture: 'supine', area: 'relax', tiers: ['premium'], title: 'シャバーサナ前の静かなクールダウン', muscle: '全身リラックス', videoId: 'EYqPH91q5nE', startSec: 420, endSec: 480 },
-      { id: 'l-rel-7', posture: 'supine', area: 'relax', tiers: ['premium'], title: '足首と手首の脱力シェイク', muscle: '末梢循環・肩甲帯', videoId: '4pKly2JojMw', startSec: 260, endSec: 315 },
-      { id: 'l-rel-8', posture: 'supine', area: 'relax', tiers: ['premium'], title: '深い腹式呼吸で整えるフィニッシュ', muscle: '自律神経・体幹', videoId: '4pKly2JojMw', startSec: 330, endSec: 390 },
-      { id: 'l-rel-9', posture: 'supine', area: 'relax', tiers: ['premium'], title: 'おやすみ前の静寂リセット', muscle: '全身・首肩', videoId: 'g_tea8ZNk5A', startSec: 325, endSec: 380 }
+      // --- 仰向け：腰・全身 (9区間) ---
+      { id: 'l-body-1', posture: 'supine', area: 'waist_body', tiers: ['quick', 'standard', 'premium'], title: 'ベッドの上で全身脱力スキャン呼吸', muscle: '全身・自律神経', instruction: '足先から頭頂まで順番に力を抜き、呼吸ごとに体が重くなるのを感じます。', videoId: 'v7AYKMP6rOE', startSec: 250, endSec: 310 },
+      { id: 'l-body-2', posture: 'supine', area: 'waist_body', tiers: ['standard', 'premium'], title: 'ガス抜きのポーズで腰と背中を緩める', muscle: '腰背部・大臀筋', instruction: '片膝ずつ胸に引き寄せ、反り腰や腰の張りをゆっくり解放します。', videoId: 'v7AYKMP6rOE', startSec: 330, endSec: 390 },
+      { id: 'l-body-3', posture: 'supine', area: 'waist_body', tiers: ['premium'], title: 'ハッピーベイビー風・骨盤と腰の解放', muscle: '広背筋下部・骨盤帯', instruction: '膝を開いて足裏を天井へ向け、腰と股関節の奥を無理なく緩めます。', videoId: 'v7AYKMP6rOE', startSec: 410, endSec: 470 },
+      { id: 'l-body-4', posture: 'supine', area: 'waist_body', tiers: ['quick', 'standard', 'premium'], title: '肩と腰の重みを手放すロングブレス', muscle: '腰方形筋・横隔膜', instruction: '4秒かけて鼻から吸い、8秒かけて口から細く吐き出して全身を緩めます。', videoId: 'EYqPH91q5nE', startSec: 280, endSec: 335 },
+      { id: 'l-body-5', posture: 'supine', area: 'waist_body', tiers: ['standard', 'premium'], title: '仰向け体側伸ばし（バナナポーズ）', muscle: '広背筋・腰サイド', instruction: '両足と両手を同じ方向へ少し寄せ、体の側面を三日月のように緩やかに伸ばします。', videoId: 'EYqPH91q5nE', startSec: 350, endSec: 405 },
+      { id: 'l-body-6', posture: 'supine', area: 'waist_body', tiers: ['premium'], title: 'シャバーサナ前の静かなクールダウン', muscle: '全身リラックス', instruction: '目を閉じて手足を楽に開き、一切のコントロールを手放して休みます。', videoId: 'EYqPH91q5nE', startSec: 420, endSec: 480 },
+      { id: 'l-body-7', posture: 'supine', area: 'waist_body', tiers: ['premium'], title: '足首と手首の脱力シェイク', muscle: '末梢循環・全身', instruction: '手足を軽く天井へ上げてブラブラ揺らし、末端の巡りを整えます。', videoId: '4pKly2JojMw', startSec: 260, endSec: 315 },
+      { id: 'l-body-8', posture: 'supine', area: 'waist_body', tiers: ['premium'], title: '深い腹式呼吸で整えるフィニッシュ', muscle: '自律神経・体幹', instruction: 'お腹の自然な上下運動に意識を向け、穏やかな呼吸を繰り返します。', videoId: '4pKly2JojMw', startSec: 330, endSec: 390 },
+      { id: 'l-body-9', posture: 'supine', area: 'waist_body', tiers: ['premium'], title: '静寂のリセット・全身リリース', muscle: '全身・腰肩', instruction: '最後のひと息を深く吐き切り、心地よい余韻の中で動きを終えます。', videoId: 'g_tea8ZNk5A', startSec: 325, endSec: 380 }
     ];
 
     // =========================================================================
-    // 2. 状態管理・ストレージ読み書き
+    // 2. アプリ状態管理
     // =========================================================================
     let segments = [];
     let currentPosture = 'seated';
     let currentTier = 'standard';
     let currentArea = 'all';
+    let currentMode = 'player'; // 'player' | 'tuner'
     let filteredPlaylist = [];
     let currentIndex = 0;
 
@@ -654,13 +681,18 @@
     }
 
     // =========================================================================
-    // 3. ユーティリティ（時間フォーマット・トースト・クリップボード）
+    // 3. ユーティリティ
     // =========================================================================
-    function formatSecondsToMMSS(sec) {
-      const s = Math.max(0, Math.floor(sec));
-      const m = Math.floor(s / 60);
-      const rem = s % 60;
-      return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+    function formatSeconds(sec, showDecimal = false) {
+      const safe = Math.max(0, Number(sec) || 0);
+      const m = Math.floor(safe / 60);
+      const rem = safe - m * 60;
+      if (showDecimal) {
+        const remStr = rem.toFixed(1).padStart(4, '0');
+        return `${String(m).padStart(2, '0')}:${remStr}`;
+      }
+      const whole = Math.floor(rem);
+      return `${String(m).padStart(2, '0')}:${String(whole).padStart(2, '0')}`;
     }
 
     let toastTimeout = null;
@@ -703,38 +735,27 @@
       return null;
     }
 
-    function setupBraveLauncherButtons() {
+    function setupBraveLauncherButton() {
       const osType = detectMobileOrTabletOS();
       if (!osType) return; // PC/Macでは非表示のまま
 
-      const mobileBtn = document.getElementById('btn-open-brave-mobile');
-      const tabletBtn = document.getElementById('btn-open-brave-tablet');
+      const braveBtn = document.getElementById('btn-open-brave');
+      braveBtn.classList.remove('hidden');
+      braveBtn.classList.add('inline-flex');
 
-      // 画面幅に応じてモバイル/タブレット用ボタンを表示
-      mobileBtn.classList.remove('hidden');
-      mobileBtn.classList.add('inline-flex', 'sm:hidden');
-
-      tabletBtn.classList.remove('hidden');
-      tabletBtn.classList.add('hidden', 'sm:inline-flex');
-
-      const handleOpenBrave = () => {
+      braveBtn.addEventListener('click', () => {
         const currentUrl = window.location.href;
         if (osType === 'android') {
-          // Android: Brave起動、未インストール時はGoogle PlayストアのBraveページへ自動フォールバック
           const hostAndPath = currentUrl.replace(/^https?:\/\//i, '');
           const playStoreUrl = 'https://play.google.com/store/apps/details?id=com.brave.browser';
           const intentUrl = `intent://${hostAndPath}#Intent;scheme=https;package=com.brave.browser;S.browser_fallback_url=${encodeURIComponent(playStoreUrl)};end`;
           window.location.href = intentUrl;
         } else if (osType === 'ios') {
-          // iOS: BraveのカスタムURLスキーム起動を試行し、未インストール時向けにApp Store誘導モーダルも表示
           const braveSchemeUrl = `brave://open-url?url=${encodeURIComponent(currentUrl)}`;
           document.getElementById('modal-ios-brave').classList.remove('hidden');
           window.location.href = braveSchemeUrl;
         }
-      };
-
-      mobileBtn.addEventListener('click', handleOpenBrave);
-      tabletBtn.addEventListener('click', handleOpenBrave);
+      });
 
       document.getElementById('btn-retry-ios-brave').addEventListener('click', () => {
         const braveSchemeUrl = `brave://open-url?url=${encodeURIComponent(window.location.href)}`;
@@ -747,7 +768,52 @@
     }
 
     // =========================================================================
-    // 5. プレイリスト構築・UI描画
+    // 5. モード切替（プレイヤーモード ⇔ 秒数微調整モード並置ワークスペース）
+    // =========================================================================
+    function setAppMode(mode) {
+      currentMode = mode;
+      const tabPlayer = document.getElementById('tab-player');
+      const tabTuner = document.getElementById('tab-tuner');
+      const mainContainer = document.getElementById('main-container');
+      const workspaceGrid = document.getElementById('workspace-grid');
+      const videoColumn = document.getElementById('video-column');
+      const playerPlaylistCard = document.getElementById('player-playlist-card');
+      const tunerColumn = document.getElementById('tuner-column');
+      const liveCurrentPos = document.getElementById('live-current-pos');
+
+      if (mode === 'tuner') {
+        tabTuner.className = 'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-sage text-white transition';
+        tabPlayer.className = 'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium text-muted hover:text-ink transition';
+
+        // 画面幅を広げ、左（または上部固定）に動画＋右（またはすぐ下）にチューナーを並置
+        mainContainer.classList.remove('max-w-4xl');
+        mainContainer.classList.add('max-w-6xl');
+        workspaceGrid.classList.remove('space-y-4');
+        workspaceGrid.classList.add('tuner-workspace', 'space-y-4', 'min-[900px]:space-y-0');
+        videoColumn.classList.add('tuner-video-sticky');
+        playerPlaylistCard.classList.add('hidden');
+        tunerColumn.classList.remove('hidden');
+        liveCurrentPos.classList.remove('hidden');
+
+        const activeSeg = filteredPlaylist[currentIndex];
+        if (activeSeg) syncTunerUIWithSegment(activeSeg);
+      } else {
+        tabPlayer.className = 'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-sage text-white transition';
+        tabTuner.className = 'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium text-muted hover:text-ink transition';
+
+        mainContainer.classList.remove('max-w-6xl');
+        mainContainer.classList.add('max-w-4xl');
+        workspaceGrid.classList.remove('tuner-workspace', 'min-[900px]:space-y-0');
+        workspaceGrid.classList.add('space-y-4');
+        videoColumn.classList.remove('tuner-video-sticky');
+        playerPlaylistCard.classList.remove('hidden');
+        tunerColumn.classList.add('hidden');
+        liveCurrentPos.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 6. プレイリスト構築・リスト描画
     // =========================================================================
     function rebuildPlaylist(keepCurrentId = null) {
       filteredPlaylist = segments.filter(seg => {
@@ -768,19 +834,23 @@
         currentIndex = 0;
       }
 
-      renderPlaylistList();
-      populateTunerSelect();
+      renderPlaylistLists();
       loadCurrentSegment(false);
     }
 
-    function renderPlaylistList() {
+    function renderPlaylistLists() {
       const container = document.getElementById('playlist-container');
+      const tunerListContainer = document.getElementById('tuner-segment-list');
       const countLabel = document.getElementById('playlist-count-label');
-      countLabel.textContent = `全 ${filteredPlaylist.length} 区間`;
+      const tunerCountLabel = document.getElementById('tuner-list-count');
 
+      countLabel.textContent = `全 ${filteredPlaylist.length} 区間`;
+      tunerCountLabel.textContent = `${filteredPlaylist.length} 件`;
+
+      // プレイヤーモード用リスト
       container.innerHTML = filteredPlaylist.map((seg, idx) => {
         const isActive = idx === currentIndex;
-        const duration = Math.max(1, seg.endSec - seg.startSec);
+        const duration = Math.max(0.5, seg.endSec - seg.startSec);
         return `
           <button
             type="button"
@@ -800,12 +870,36 @@
                   ${seg.title}
                 </p>
                 <p class="text-[11px] text-muted truncate">
-                  ${seg.muscle} ・ ${formatSecondsToMMSS(seg.startSec)} – ${formatSecondsToMMSS(seg.endSec)}
+                  ${seg.muscle} ・ ${formatSeconds(seg.startSec)} – ${formatSeconds(seg.endSec)}
                 </p>
               </div>
             </div>
             <span class="text-xs font-bold text-muted tabular-nums shrink-0">
-              ${duration}秒
+              ${duration.toFixed(0)}秒
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      // チューナー並置パネル内コンパクトリスト
+      tunerListContainer.innerHTML = filteredPlaylist.map((seg, idx) => {
+        const isActive = idx === currentIndex;
+        return `
+          <button
+            type="button"
+            data-tuner-idx="${idx}"
+            class="w-full text-left py-2.5 px-3 transition flex items-center justify-between gap-2 ${
+              isActive ? 'bg-sage-light text-sage-dark font-bold' : 'hover:bg-card text-ink'
+            }"
+          >
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-xs font-bold tabular-nums shrink-0 ${isActive ? 'text-sage-dark' : 'text-muted'}">
+                #${idx + 1}
+              </span>
+              <span class="text-xs truncate">${seg.title}</span>
+            </div>
+            <span class="text-[11px] tabular-nums shrink-0 ${isActive ? 'text-sage-dark font-bold' : 'text-muted'}">
+              ${formatSeconds(seg.startSec, true)}–${formatSeconds(seg.endSec, true)}
             </span>
           </button>
         `;
@@ -817,10 +911,17 @@
           loadCurrentSegment(true);
         });
       });
+
+      tunerListContainer.querySelectorAll('[data-tuner-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentIndex = Number(btn.dataset.tunerIdx);
+          loadCurrentSegment(false);
+        });
+      });
     }
 
     // =========================================================================
-    // 6. YouTube IFrame API ＆ シームレス再生・シーク監視（200msポーリング）
+    // 7. YouTube IFrame API ＆ シームレス再生・シーク監視（200msポーリング）
     // =========================================================================
     window.onYouTubeIframeAPIReady = function () {
       const initialSeg = filteredPlaylist[0] || segments[0];
@@ -830,9 +931,9 @@
         rel: 0,
         modestbranding: 1,
         playsinline: 1,
-        start: initialSeg.startSec
+        start: Math.floor(initialSeg.startSec)
       };
-      if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+      if (window.location.protocol.startsWith('http')) {
         playerVars.origin = window.location.origin;
       }
 
@@ -864,7 +965,6 @@
         iconEl.textContent = '⏸';
         labelEl.textContent = '一時停止';
         hideEmbedError();
-        // シークバー操作直後のバッファリング復帰時にも監視が確実に動くように再保証
         startPlaybackMonitor();
       } else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
         iconEl.textContent = '▶';
@@ -880,7 +980,7 @@
 
       msgEl.textContent = `動画の再生制限またはエラー（コード: ${event.data}）が発生しました`;
       if (seg) {
-        linkEl.href = `https://www.youtube.com/watch?v=${seg.videoId}&t=${seg.startSec}s`;
+        linkEl.href = `https://www.youtube.com/watch?v=${seg.videoId}&t=${Math.floor(seg.startSec)}s`;
       }
       overlay.classList.remove('hidden');
     }
@@ -896,25 +996,24 @@
       hideEmbedError();
       isAdvancing = false;
 
-      // ヘッダー・バッジ・残り時間初期表示を更新
       document.getElementById('player-step-badge').textContent = `${currentIndex + 1} / ${filteredPlaylist.length}`;
       document.getElementById('player-muscle-badge').textContent = seg.muscle;
-      document.getElementById('player-time-window').textContent = `${formatSecondsToMMSS(seg.startSec)} – ${formatSecondsToMMSS(seg.endSec)}`;
+      document.getElementById('player-time-window').textContent = `${formatSeconds(seg.startSec, true)} – ${formatSeconds(seg.endSec, true)}`;
       document.getElementById('player-title').textContent = seg.title;
-      document.getElementById('btn-fallback-youtube').href = `https://www.youtube.com/watch?v=${seg.videoId}&t=${seg.startSec}s`;
+      document.getElementById('player-instruction').textContent = seg.instruction || '';
+      document.getElementById('btn-fallback-youtube').href = `https://www.youtube.com/watch?v=${seg.videoId}&t=${Math.floor(seg.startSec)}s`;
 
-      const totalDur = Math.max(1, seg.endSec - seg.startSec);
+      const totalDur = Math.max(0.5, seg.endSec - seg.startSec);
       document.getElementById('remaining-time-value').textContent = totalDur.toFixed(1);
       document.getElementById('segment-progress-bar').style.width = '0%';
+      document.getElementById('live-current-pos').textContent = `（現在: ${formatSeconds(seg.startSec, true)} / ${seg.startSec.toFixed(1)}秒）`;
 
-      // キューのハイライト＆チューナー選択状態を同期
-      renderPlaylistList();
+      renderPlaylistLists();
       syncTunerUIWithSegment(seg);
 
       if (!isPlayerReady || !ytPlayer) return;
 
       try {
-        // 同一動画IDが連続する場合は再読み込みせず seekTo() で広告発生を抑制
         if (currentLoadedVideoId === seg.videoId && typeof ytPlayer.seekTo === 'function') {
           ytPlayer.seekTo(seg.startSec, true);
           if (autoplay) {
@@ -935,7 +1034,6 @@
       }
     }
 
-    // 200ms間隔で現在位置を常時監視（手動シーク後の残り時間追従＆終了秒での自動遷移）
     function startPlaybackMonitor() {
       if (monitorTimer) clearInterval(monitorTimer);
       monitorTimer = setInterval(() => {
@@ -945,15 +1043,15 @@
 
         const state = ytPlayer.getPlayerState ? ytPlayer.getPlayerState() : -1;
         const curTime = ytPlayer.getCurrentTime();
-        const totalDur = Math.max(1, seg.endSec - seg.startSec);
+        const totalDur = Math.max(0.5, seg.endSec - seg.startSec);
         const remaining = Math.max(0, seg.endSec - curTime);
         const elapsed = Math.min(totalDur, Math.max(0, curTime - seg.startSec));
         const pct = Math.min(100, Math.max(0, (elapsed / totalDur) * 100));
 
         document.getElementById('remaining-time-value').textContent = remaining.toFixed(1);
         document.getElementById('segment-progress-bar').style.width = `${pct.toFixed(1)}%`;
+        document.getElementById('live-current-pos').textContent = `（現在: ${formatSeconds(curTime, true)} / ${curTime.toFixed(1)}秒）`;
 
-        // 再生中かつ終了秒に到達したら次の区間へ
         if (state === YT.PlayerState.PLAYING && curTime >= seg.endSec && !isAdvancing) {
           isAdvancing = true;
           const autoNext = document.getElementById('chk-auto-next').checked;
@@ -975,48 +1073,28 @@
     }
 
     // =========================================================================
-    // 7. 秒数微調整（チューナー）モード制御
+    // 8. 秒数微調整（チューナー）更新ロジック
     // =========================================================================
-    function populateTunerSelect() {
-      const selectEl = document.getElementById('tuner-segment-select');
-      selectEl.innerHTML = filteredPlaylist.map((seg, idx) => `
-        <option value="${seg.id}">
-          #${idx + 1} ${seg.title}（${formatSecondsToMMSS(seg.startSec)} – ${formatSecondsToMMSS(seg.endSec)}）
-        </option>
-      `).join('');
-
-      const activeSeg = filteredPlaylist[currentIndex];
-      if (activeSeg) {
-        selectEl.value = activeSeg.id;
-        syncTunerUIWithSegment(activeSeg);
-      }
-    }
-
     function syncTunerUIWithSegment(seg) {
       if (!seg) return;
-      const selectEl = document.getElementById('tuner-segment-select');
-      if (selectEl && selectEl.value !== seg.id) {
-        selectEl.value = seg.id;
-      }
       document.getElementById('input-start-sec').value = seg.startSec;
       document.getElementById('input-end-sec').value = seg.endSec;
-      document.getElementById('tuner-start-formatted').textContent = formatSecondsToMMSS(seg.startSec);
-      document.getElementById('tuner-end-formatted').textContent = formatSecondsToMMSS(seg.endSec);
-      const dur = Math.max(1, seg.endSec - seg.startSec);
-      document.getElementById('tuner-duration-summary').textContent = `この区間の長さ：${dur}秒`;
+      document.getElementById('tuner-start-formatted').textContent = formatSeconds(seg.startSec, true);
+      document.getElementById('tuner-end-formatted').textContent = formatSeconds(seg.endSec, true);
+      const dur = Math.max(0.5, seg.endSec - seg.startSec);
+      document.getElementById('tuner-duration-summary').textContent = `この区間の長さ：${dur.toFixed(1)}秒`;
     }
 
-    function updateActiveSegmentTiming(newStart, newEnd) {
+    function updateActiveSegmentTiming(newStart, newEnd, seekToChangedPoint = null) {
       const seg = filteredPlaylist[currentIndex];
       if (!seg) return;
 
-      const validStart = Math.max(0, Math.floor(newStart));
-      const validEnd = Math.max(validStart + 1, Math.floor(newEnd));
+      const validStart = Math.max(0, Math.round(newStart * 10) / 10);
+      const validEnd = Math.max(Math.round((validStart + 0.5) * 10) / 10, Math.round(newEnd * 10) / 10);
 
       seg.startSec = validStart;
       seg.endSec = validEnd;
 
-      // 元配列側も同期して保存
       const masterSeg = segments.find(s => s.id === seg.id);
       if (masterSeg) {
         masterSeg.startSec = validStart;
@@ -1025,40 +1103,28 @@
 
       saveSegmentsToStorage();
       syncTunerUIWithSegment(seg);
-      renderPlaylistList();
-      populateTunerSelect();
+      renderPlaylistLists();
 
-      document.getElementById('player-time-window').textContent = `${formatSecondsToMMSS(validStart)} – ${formatSecondsToMMSS(validEnd)}`;
-      const dur = Math.max(1, validEnd - validStart);
+      document.getElementById('player-time-window').textContent = `${formatSeconds(validStart, true)} – ${formatSeconds(validEnd, true)}`;
+      const dur = Math.max(0.5, validEnd - validStart);
       document.getElementById('remaining-time-value').textContent = dur.toFixed(1);
+
+      if (seekToChangedPoint !== null && isPlayerReady && ytPlayer && typeof ytPlayer.seekTo === 'function') {
+        ytPlayer.seekTo(seekToChangedPoint, true);
+      }
     }
 
     // =========================================================================
-    // 8. イベントバインディング初期化
+    // 9. イベント初期化
     // =========================================================================
     document.addEventListener('DOMContentLoaded', () => {
       segments = loadSegmentsFromStorage();
-      setupBraveLauncherButtons();
+      setupBraveLauncherButton();
       rebuildPlaylist();
 
-      // モード切替タブ（プレイヤー / 秒数微調整）
-      const tabPlayer = document.getElementById('tab-player');
-      const tabTuner = document.getElementById('tab-tuner');
-      const viewPlayer = document.getElementById('view-player');
-      const viewTuner = document.getElementById('view-tuner');
-
-      tabPlayer.addEventListener('click', () => {
-        tabPlayer.className = 'px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-sage text-white transition';
-        tabTuner.className = 'px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium text-muted hover:text-ink transition';
-        viewTuner.classList.add('hidden');
-      });
-
-      tabTuner.addEventListener('click', () => {
-        tabTuner.className = 'px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-sage text-white transition';
-        tabPlayer.className = 'px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium text-muted hover:text-ink transition';
-        viewTuner.classList.remove('hidden');
-        viewTuner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      });
+      // モード切替タブ
+      document.getElementById('tab-player').addEventListener('click', () => setAppMode('player'));
+      document.getElementById('tab-tuner').addEventListener('click', () => setAppMode('tuner'));
 
       // 姿勢切替
       document.querySelectorAll('.posture-btn').forEach(btn => {
@@ -1066,7 +1132,7 @@
           currentPosture = btn.dataset.posture;
           document.querySelectorAll('.posture-btn').forEach(b => {
             const active = b.dataset.posture === currentPosture;
-            b.className = `posture-btn py-2.5 px-3 rounded-xl border text-xs sm:text-sm transition flex items-center justify-center gap-1.5 ${
+            b.className = `posture-btn py-2 px-3 rounded-xl border text-xs sm:text-sm transition flex items-center justify-center gap-1.5 ${
               active ? 'font-bold bg-sage text-white border-sage' : 'font-medium bg-linen text-ink border-sand hover:border-sage'
             }`;
           });
@@ -1074,13 +1140,13 @@
         });
       });
 
-      // コースボリューム切替（Quick / Standard / Premium）
+      // コース選択切替（Quick / Standard / Premium）
       document.querySelectorAll('.tier-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           currentTier = btn.dataset.tier;
           document.querySelectorAll('.tier-btn').forEach(b => {
             const active = b.dataset.tier === currentTier;
-            b.className = `tier-btn py-2.5 px-2 rounded-xl border text-xs sm:text-sm transition text-center ${
+            b.className = `tier-btn py-2 px-2 rounded-xl border text-xs sm:text-sm transition text-center ${
               active ? 'font-bold bg-sage text-white border-sage' : 'font-medium bg-linen text-ink border-sand hover:border-sage'
             }`;
           });
@@ -1094,7 +1160,7 @@
           currentArea = btn.dataset.area;
           document.querySelectorAll('.area-btn').forEach(b => {
             const active = b.dataset.area === currentArea;
-            b.className = `area-btn px-3 py-1.5 rounded-full text-xs transition ${
+            b.className = `area-btn px-3 py-1 rounded-full text-xs transition ${
               active
                 ? 'font-bold bg-sage-light text-sage-dark border border-sage/30'
                 : 'font-medium bg-linen text-muted border border-sand hover:text-ink'
@@ -1127,83 +1193,77 @@
         loadCurrentSegment(true);
       });
 
-      // チューナー：区間セレクト変更
-      document.getElementById('tuner-segment-select').addEventListener('change', (e) => {
-        const idx = filteredPlaylist.findIndex(s => s.id === e.target.value);
-        if (idx >= 0) {
-          currentIndex = idx;
-          loadCurrentSegment(false);
-        }
+      // チューナー：-5 / -1 / -0.5 / +0.5 / +1 / +5 ボタン
+      document.querySelectorAll('.adj-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const seg = filteredPlaylist[currentIndex];
+          if (!seg) return;
+          const target = btn.dataset.adjust;
+          const delta = Number(btn.dataset.delta);
+
+          if (target === 'start') {
+            const nextStart = Math.max(0, seg.startSec + delta);
+            updateActiveSegmentTiming(nextStart, seg.endSec, nextStart);
+          } else {
+            const nextEnd = Math.max(seg.startSec + 0.5, seg.endSec + delta);
+            updateActiveSegmentTiming(seg.startSec, nextEnd, Math.max(seg.startSec, nextEnd - 2));
+          }
+        });
       });
 
-      // チューナー：±1秒ボタン＆直接入力
-      document.getElementById('btn-start-minus').addEventListener('click', () => {
-        const seg = filteredPlaylist[currentIndex];
-        if (seg) updateActiveSegmentTiming(seg.startSec - 1, seg.endSec);
-      });
-      document.getElementById('btn-start-plus').addEventListener('click', () => {
-        const seg = filteredPlaylist[currentIndex];
-        if (seg) updateActiveSegmentTiming(seg.startSec + 1, seg.endSec);
-      });
-      document.getElementById('btn-end-minus').addEventListener('click', () => {
-        const seg = filteredPlaylist[currentIndex];
-        if (seg) updateActiveSegmentTiming(seg.startSec, seg.endSec - 1);
-      });
-      document.getElementById('btn-end-plus').addEventListener('click', () => {
-        const seg = filteredPlaylist[currentIndex];
-        if (seg) updateActiveSegmentTiming(seg.startSec, seg.endSec + 1);
-      });
-
+      // チューナー：数値直接入力
       document.getElementById('input-start-sec').addEventListener('change', (e) => {
         const seg = filteredPlaylist[currentIndex];
-        if (seg) updateActiveSegmentTiming(Number(e.target.value), seg.endSec);
-      });
-      document.getElementById('input-end-sec').addEventListener('change', (e) => {
-        const seg = filteredPlaylist[currentIndex];
-        if (seg) updateActiveSegmentTiming(seg.startSec, Number(e.target.value));
+        if (!seg) return;
+        const nextStart = Math.max(0, Number(e.target.value) || 0);
+        updateActiveSegmentTiming(nextStart, seg.endSec, nextStart);
       });
 
-      // チューナー：現在再生位置をワンタップセット
+      document.getElementById('input-end-sec').addEventListener('change', (e) => {
+        const seg = filteredPlaylist[currentIndex];
+        if (!seg) return;
+        const nextEnd = Math.max(seg.startSec + 0.5, Number(e.target.value) || (seg.startSec + 1));
+        updateActiveSegmentTiming(seg.startSec, nextEnd);
+      });
+
+      // チューナー：現在位置をセット
       document.getElementById('btn-capture-start').addEventListener('click', () => {
         if (!isPlayerReady || !ytPlayer) return;
         const seg = filteredPlaylist[currentIndex];
-        const cur = Math.floor(ytPlayer.getCurrentTime());
+        const cur = Math.round(ytPlayer.getCurrentTime() * 10) / 10;
         if (seg) {
           updateActiveSegmentTiming(cur, Math.max(cur + 5, seg.endSec));
-          showToast(`開始秒を ${formatSecondsToMMSS(cur)} にセットしました`);
+          showToast(`開始秒を ${formatSeconds(cur, true)} にセットしました`);
         }
       });
 
       document.getElementById('btn-capture-end').addEventListener('click', () => {
         if (!isPlayerReady || !ytPlayer) return;
         const seg = filteredPlaylist[currentIndex];
-        const cur = Math.floor(ytPlayer.getCurrentTime());
+        const cur = Math.round(ytPlayer.getCurrentTime() * 10) / 10;
         if (seg) {
           if (cur <= seg.startSec) {
             showToast('終了秒は開始秒より後に設定してください');
             return;
           }
           updateActiveSegmentTiming(seg.startSec, cur);
-          showToast(`終了秒を ${formatSecondsToMMSS(cur)} にセットしました`);
+          showToast(`終了秒を ${formatSeconds(cur, true)} にセットしました`);
         }
       });
 
-      // チューナー：頭出しテスト再生
+      // チューナー：頭出し再生テスト
       document.getElementById('btn-tuner-preview').addEventListener('click', () => {
         loadCurrentSegment(true);
       });
 
-      // チューナー：「初期値」ボタン（現在選択中の動画・区間だけを初期値に戻す）
+      // チューナー：「初期値」ボタン（現在の動画・区間だけを初期値に戻す）
       document.getElementById('btn-reset-current').addEventListener('click', () => {
         const seg = filteredPlaylist[currentIndex];
         if (!seg) return;
         const def = DEFAULT_SEGMENTS.find(d => d.id === seg.id);
         if (!def) return;
 
-        updateActiveSegmentTiming(def.startSec, def.endSec);
-        if (isPlayerReady && ytPlayer && typeof ytPlayer.seekTo === 'function') {
-          ytPlayer.seekTo(def.startSec, true);
-        }
+        updateActiveSegmentTiming(def.startSec, def.endSec, def.startSec);
         showToast('この区間の秒数を初期値に戻しました');
       });
 
@@ -1215,7 +1275,7 @@
         copyTextToClipboard(JSON.stringify(exportData, null, 2));
       });
 
-      // 「全区間を初期化」確認モーダル（NO / OK）
+      // 「全区間を初期化」確認ポップアップ（NO / OK）
       const modalResetAll = document.getElementById('modal-reset-all');
       document.getElementById('btn-open-reset-all-modal').addEventListener('click', () => {
         modalResetAll.classList.remove('hidden');
