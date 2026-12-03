@@ -9,64 +9,68 @@
   <link rel="apple-touch-icon" href="icon.png">
   <link rel="icon" type="image/png" href="icon.png">
   <meta name="apple-mobile-web-app-title" content="Stretch Flow">
-  <title>Stretch Flow Player (v1.3)｜首・肩・背中 タイムスタンプ連動ストレッチ</title>
+  <title>Stretch Flow Player (v1.4)｜首・肩・背中 タイムスタンプ連動ストレッチ</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Noto Sans JP"', '"Inter"', 'sans-serif'],
+            sans: ['"Zen Kaku Gothic New"', 'sans-serif'],
+            serif: ['"Shippori Mincho"', 'serif'],
           },
           colors: {
             linen: '#F7F5F0',
+            surface: '#FFFFFF',
+            sand: '#E2DDD4',
+            ink: '#2C302E',
+            muted: '#666E6A',
             sage: {
-              DEFAULT: '#2E6358',
-              dark: '#234D44',
-              light: '#E9F2F0',
+              DEFAULT: '#4A6B5D',
+              dark: '#395448',
+              light: '#ECF1EE',
             },
-            coral: {
-              DEFAULT: '#D96B43',
-              light: '#FCEEE9',
-            },
-            playerbg: '#131B24',
+            clay: {
+              DEFAULT: '#B86B52',
+              light: '#F7ECE8',
+            }
           }
         }
       }
     }
   </script>
 </head>
-<body class="bg-linen text-slate-800 antialiased selection:bg-teal-100 selection:text-teal-900 min-h-screen flex flex-col">
+<body class="bg-linen text-ink antialiased selection:bg-sage-light selection:text-sage-dark min-h-screen flex flex-col">
 
   <!-- =========================================================
-       STICKY HEADER（PC/iMac大画面・スマホ両対応、右端見切れ防止）
+       FLAT STICKY HEADER（北欧リネン＆セージ統一・PC/スマホ両対応）
        ========================================================= -->
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-stone-200 shadow-sm">
-    <div class="max-w-5xl w-full mx-auto px-4 py-2.5 sm:py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-      <!-- ブランドロゴ＆タイトル -->
-      <div class="flex items-center justify-between sm:justify-start gap-2 min-w-0">
-        <div class="flex items-center gap-2 min-w-0">
-          <span class="w-8 h-8 rounded-xl bg-sage-light text-sage flex items-center justify-center text-lg shrink-0" aria-hidden="true">🌿</span>
-          <h1 class="font-bold text-slate-900 text-base sm:text-lg tracking-tight whitespace-nowrap truncate">
+  <header class="sticky top-0 z-40 bg-linen/95 backdrop-blur border-b border-sand">
+    <div class="max-w-5xl w-full mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+      <!-- ブランドロゴ＆タイトル（Shippori Mincho） -->
+      <div class="flex items-center justify-between sm:justify-start gap-2.5 min-w-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-8 h-8 rounded-full bg-sage text-white flex items-center justify-center text-sm shrink-0" aria-hidden="true">🌿</span>
+          <h1 class="font-serif font-semibold text-ink text-lg sm:text-xl tracking-wide whitespace-nowrap truncate">
             Stretch Flow Player
           </h1>
         </div>
-        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sage-light text-sage border border-teal-200 whitespace-nowrap shrink-0">
-          v1.3
+        <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-surface text-muted border border-sand whitespace-nowrap shrink-0">
+          v1.4
         </span>
       </div>
 
       <!-- モード切替タブ -->
-      <div class="grid grid-cols-2 sm:inline-flex bg-stone-100 p-1 rounded-xl border border-stone-200 gap-1 w-full sm:w-auto shrink-0">
+      <div class="grid grid-cols-2 sm:inline-flex bg-surface p-1 rounded-full border border-sand gap-1 w-full sm:w-auto shrink-0">
         <button id="mode-player-btn" type="button"
-          class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-sage text-white shadow-sm transition whitespace-nowrap">
+          class="px-4 py-1.5 rounded-full text-xs font-bold bg-sage text-white transition whitespace-nowrap">
           ▶ プレイヤー
         </button>
         <button id="mode-tuner-btn" type="button"
-          class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition whitespace-nowrap">
+          class="px-4 py-1.5 rounded-full text-xs font-medium text-muted hover:text-ink transition whitespace-nowrap">
           🎛️ 秒数微調整
         </button>
       </div>
@@ -74,18 +78,18 @@
   </header>
 
   <!-- =========================================================
-       MAIN CONTENT
+       MAIN CONTENT（シームレスなフラットカード構成・ドロップシャドウなし）
        ========================================================= -->
-  <main class="max-w-5xl w-full mx-auto px-4 pt-5 pb-12 sm:pt-7 space-y-6 flex-1">
+  <main class="max-w-5xl w-full mx-auto px-4 pt-5 pb-12 sm:pt-7 space-y-5 flex-1">
 
     <!-- 1. コース選択カード（2姿勢 × 3時間 = 全6コース） -->
-    <section class="bg-white rounded-2xl p-4 sm:p-6 border border-stone-200 shadow-sm space-y-4">
+    <section class="bg-surface rounded-2xl p-4 sm:p-6 border border-sand space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h2 class="text-sm sm:text-base font-bold text-slate-900">コース選択（姿勢 × 時間）</h2>
-          <p class="text-xs text-slate-500 mt-0.5">場所と時間を選ぶと、厳選動画の該当区間だけを連続再生します。</p>
+          <h2 class="text-sm sm:text-base font-bold text-ink">コース選択（姿勢 × 時間）</h2>
+          <p class="text-xs text-muted mt-0.5">場所と時間を選ぶと、厳選動画の該当区間だけを連続再生します。</p>
         </div>
-        <div id="course-summary-pill" class="inline-flex items-center gap-1.5 text-xs font-bold bg-sage-light text-sage px-3 py-1.5 rounded-xl border border-teal-200 self-start sm:self-auto whitespace-nowrap">
+        <div id="course-summary-pill" class="inline-flex items-center gap-1.5 text-xs font-bold bg-sage-light text-sage-dark px-3.5 py-1.5 rounded-full border border-sage/25 self-start sm:self-auto whitespace-nowrap">
           🪑 座位 × 15分
         </div>
       </div>
@@ -93,40 +97,40 @@
       <!-- 姿勢選択 -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <button id="btn-posture-seated" type="button"
-          class="p-3.5 rounded-xl border-2 border-sage bg-sage-light/60 text-left transition flex items-start justify-between gap-2">
+          class="p-3.5 rounded-xl border border-sage bg-sage-light/70 text-left transition flex items-start justify-between gap-2">
           <div>
-            <div class="font-bold text-sm text-slate-900">🪑 椅子に座った状態（座位）</div>
-            <p class="text-xs text-slate-600 mt-1">デスクやリビングの椅子で座面・背もたれを活用して安全に実施</p>
+            <div class="font-bold text-sm text-ink">🪑 椅子に座った状態（座位）</div>
+            <p class="text-xs text-muted mt-1">デスクやリビングの椅子で座面・背もたれを活用して安全に実施</p>
           </div>
-          <span class="posture-tag text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-sage border border-teal-200 shrink-0">選択中</span>
+          <span class="posture-tag text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sage text-white shrink-0">選択中</span>
         </button>
 
         <button id="btn-posture-supine" type="button"
-          class="p-3.5 rounded-xl border border-stone-200 bg-linen/70 hover:border-stone-300 text-left transition flex items-start justify-between gap-2">
+          class="p-3.5 rounded-xl border border-sand bg-linen/75 hover:border-sage/50 text-left transition flex items-start justify-between gap-2">
           <div>
-            <div class="font-bold text-sm text-slate-900">🛌 ベッド・布団の上（仰向け）</div>
-            <p class="text-xs text-slate-600 mt-1">寝具に体を預け、腰に負担をかけずに脱力・就寝前リラックス</p>
+            <div class="font-bold text-sm text-ink">🛌 ベッド・布団の上（仰向け）</div>
+            <p class="text-xs text-muted mt-1">寝具に体を預け、腰に負担をかけずに脱力・就寝前リラックス</p>
           </div>
-          <span class="posture-tag text-[11px] font-medium px-2 py-0.5 rounded-full bg-stone-100 text-slate-500 shrink-0">切替</span>
+          <span class="posture-tag text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-surface text-muted border border-sand shrink-0">切替</span>
         </button>
       </div>
 
       <!-- 時間選択 -->
       <div class="grid grid-cols-3 gap-2">
         <button data-dur="10" type="button"
-          class="dur-btn p-2.5 sm:p-3 rounded-xl border border-stone-200 bg-linen/70 hover:border-stone-300 text-center transition">
-          <div class="dur-sub text-[11px] font-bold text-amber-600">⚡ クイック</div>
-          <div class="dur-main text-sm sm:text-base font-bold text-slate-900 mt-0.5">10分</div>
+          class="dur-btn p-2.5 sm:p-3 rounded-xl border border-sand bg-linen/75 hover:border-sage/50 text-center transition">
+          <div class="dur-sub text-[11px] font-bold text-clay">⚡ クイック</div>
+          <div class="dur-main text-sm sm:text-base font-bold text-ink mt-0.5">10分</div>
         </button>
         <button data-dur="15" type="button"
-          class="dur-btn p-2.5 sm:p-3 rounded-xl border-2 border-sage bg-sage text-white text-center shadow-sm transition">
-          <div class="dur-sub text-[11px] font-bold text-teal-100">⏱️ 標準</div>
+          class="dur-btn p-2.5 sm:p-3 rounded-xl border border-sage bg-sage text-white text-center transition">
+          <div class="dur-sub text-[11px] font-medium text-sage-light">⏱️ 標準</div>
           <div class="dur-main text-sm sm:text-base font-bold text-white mt-0.5">15分</div>
         </button>
         <button data-dur="20" type="button"
-          class="dur-btn p-2.5 sm:p-3 rounded-xl border border-stone-200 bg-linen/70 hover:border-stone-300 text-center transition">
-          <div class="dur-sub text-[11px] font-bold text-coral">🔥 最大効果</div>
-          <div class="dur-main text-sm sm:text-base font-bold text-slate-900 mt-0.5">20分</div>
+          class="dur-btn p-2.5 sm:p-3 rounded-xl border border-sand bg-linen/75 hover:border-sage/50 text-center transition">
+          <div class="dur-sub text-[11px] font-bold text-sage">🔥 最大効果</div>
+          <div class="dur-main text-sm sm:text-base font-bold text-ink mt-0.5">20分</div>
         </button>
       </div>
 
@@ -134,38 +138,38 @@
       <div id="phase-breakdown-bar" class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-[11px]"></div>
     </section>
 
-    <!-- 2. メイン・ダークプレイヤーカード (#131B24) -->
-    <section class="bg-playerbg text-white rounded-2xl p-4 sm:p-6 shadow-lg border border-slate-800 space-y-4">
+    <!-- 2. シームレス・フラット・プレイヤーカード（北欧リネン＆ホワイト統一） -->
+    <section class="bg-surface text-ink rounded-2xl p-4 sm:p-6 border border-sand space-y-4">
       <!-- 種目ヘッダー情報 -->
       <div class="space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-1.5">
-            <span id="stage-phase-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-teal-500/20 text-teal-300 border border-teal-500/40">
+            <span id="stage-phase-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sage-light text-sage-dark border border-sage/25">
               PHASE 1
             </span>
-            <span id="stage-muscle-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-coral/20 text-orange-300 border border-coral/40">
+            <span id="stage-muscle-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-clay-light text-clay border border-clay/25">
               首・胸鎖乳突筋
             </span>
-            <span id="stage-step-counter" class="text-xs font-mono text-slate-400 ml-1">
+            <span id="stage-step-counter" class="text-xs font-mono text-muted ml-1">
               1 / 14
             </span>
           </div>
-          <div class="flex items-center gap-2 text-[11px] font-mono text-slate-400">
-            <span id="stage-channel-label" class="text-slate-300 font-sans">専門解説</span>
-            <span id="stage-window-badge" class="text-amber-300 font-bold bg-slate-800 px-2 py-0.5 rounded-md">01:09 – 01:39</span>
+          <div class="flex items-center gap-2 text-[11px] font-mono text-muted">
+            <span id="stage-channel-label" class="text-muted font-sans">専門解説</span>
+            <span id="stage-window-badge" class="text-sage-dark font-bold bg-linen px-2.5 py-0.5 rounded-full border border-sand">01:09 – 01:39</span>
           </div>
         </div>
 
-        <h2 id="stage-title" class="text-base sm:text-xl font-bold text-white leading-snug">
+        <h2 id="stage-title" class="font-serif text-lg sm:text-xl font-semibold text-ink leading-snug">
           読み込み中...
         </h2>
-        <p id="stage-instruction" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+        <p id="stage-instruction" class="text-xs sm:text-sm text-muted leading-relaxed">
           種目のフォームポイントがここに表示されます。
         </p>
       </div>
 
       <!-- 16:9 YouTube IFrame コンテナ -->
-      <div class="relative w-full aspect-video bg-black rounded-xl overflow-hidden border border-slate-700/80">
+      <div class="relative w-full aspect-video bg-stone-900 rounded-xl overflow-hidden border border-sand">
         <iframe
           id="yt-iframe"
           class="w-full h-full border-0"
@@ -177,35 +181,35 @@
         </iframe>
 
         <!-- 5秒インターバル・オーバーレイ -->
-        <div id="interval-overlay" class="hidden absolute inset-0 bg-slate-950/92 backdrop-blur-sm flex flex-col items-center justify-center p-5 text-center z-20">
-          <div class="text-[11px] font-bold uppercase tracking-widest text-teal-400">次の種目まで</div>
-          <div id="interval-countdown" class="text-5xl font-mono font-extrabold text-white my-1.5 tabular-nums">5</div>
-          <div id="interval-next-title" class="text-sm sm:text-base font-bold text-amber-300 max-w-md"></div>
-          <p id="interval-next-cue" class="text-xs text-slate-300 mt-1.5 max-w-md leading-relaxed"></p>
+        <div id="interval-overlay" class="hidden absolute inset-0 bg-ink/90 flex flex-col items-center justify-center p-5 text-center z-20">
+          <div class="text-[11px] font-bold tracking-widest text-sage-light">次の種目まで</div>
+          <div id="interval-countdown" class="text-5xl font-mono font-bold text-white my-1.5 tabular-nums">5</div>
+          <div id="interval-next-title" class="text-sm sm:text-base font-bold text-white max-w-md"></div>
+          <p id="interval-next-cue" class="text-xs text-stone-300 mt-1.5 max-w-md leading-relaxed"></p>
           <button id="btn-skip-interval" type="button"
-            class="mt-4 px-4 py-2 rounded-xl bg-sage hover:bg-sage-dark text-xs font-bold text-white shadow transition">
+            class="mt-4 px-5 py-2 rounded-full bg-sage hover:bg-sage-dark text-xs font-bold text-white transition">
             今すぐ開始 ⏭
           </button>
         </div>
 
         <!-- エラー153 / 再生制限時のフォールバック案内バナー -->
-        <div id="yt-error-banner" class="hidden absolute inset-x-3 bottom-3 z-30 bg-slate-900/95 border border-amber-500/60 rounded-xl p-3.5 shadow-xl backdrop-blur">
+        <div id="yt-error-banner" class="hidden absolute inset-x-3 bottom-3 z-30 bg-surface border border-clay rounded-xl p-3.5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div class="space-y-1 text-left">
-              <div class="flex items-center gap-1.5 text-xs font-bold text-amber-300">
+              <div class="flex items-center gap-1.5 text-xs font-bold text-clay">
                 <span>⚠️</span>
                 <span id="yt-error-title">YouTube再生エラーを検知しました</span>
               </div>
-              <p class="text-[11px] text-slate-300 leading-relaxed">
-                プレビュー枠やローカル保存ファイル（<code class="text-amber-200">file://</code>）では埋め込みが制限される場合があります。GitHub Pages などの <code class="text-teal-300">https://</code> 環境でお試しください。
+              <p class="text-[11px] text-muted leading-relaxed">
+                プレビュー枠やローカル保存ファイル（<code class="text-ink">file://</code>）では埋め込みが制限される場合があります。GitHub Pages などの <code class="text-sage-dark font-bold">https://</code> 環境でお試しください。
               </p>
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <a id="yt-direct-link" href="#" target="_blank" rel="noopener noreferrer"
-                class="px-3 py-2 rounded-lg bg-coral hover:bg-orange-600 text-white text-xs font-bold whitespace-nowrap transition">
+                class="px-3.5 py-2 rounded-full bg-clay hover:bg-clay/90 text-white text-xs font-bold whitespace-nowrap transition">
                 YouTubeで該当秒数を開く ↗
               </a>
-              <button id="btn-dismiss-error" type="button" class="px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs">
+              <button id="btn-dismiss-error" type="button" class="px-3 py-2 rounded-full bg-linen hover:bg-sand/60 text-muted text-xs border border-sand">
                 閉じる
               </button>
             </div>
@@ -213,61 +217,61 @@
         </div>
       </div>
 
-      <!-- フル幅・1カラム再生コントロールバー（iMac大画面でも崩れないシンプル設計） -->
-      <div class="w-full bg-slate-900/90 rounded-xl p-4 sm:p-5 border border-slate-800 space-y-3.5">
+      <!-- シームレス・フラット再生コントロールバー（背景#F7F5F0に馴染む1カラム設計） -->
+      <div class="w-full bg-linen rounded-xl p-4 sm:p-5 border border-sand space-y-3.5">
         <!-- 残り時間ヘッダー -->
         <div class="flex items-baseline justify-between gap-2">
-          <span class="text-xs sm:text-sm font-semibold text-slate-300">残り時間</span>
-          <div class="font-mono tabular-nums text-2xl sm:text-3xl font-bold text-teal-300 leading-none">
-            <span id="clip-remaining-sec">60.0</span><span class="text-xs sm:text-sm font-sans font-normal text-slate-400 ml-1">秒</span>
+          <span class="text-xs sm:text-sm font-bold text-muted">残り時間</span>
+          <div class="font-mono tabular-nums text-2xl sm:text-3xl font-bold text-sage-dark leading-none">
+            <span id="clip-remaining-sec">60.0</span><span class="text-xs sm:text-sm font-sans font-normal text-muted ml-1">秒</span>
           </div>
         </div>
 
-        <!-- フル幅プログレスバー -->
-        <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
-          <div id="clip-progress-bar" class="h-full bg-gradient-to-r from-teal-400 to-coral transition-all duration-150 rounded-full" style="width: 0%;"></div>
+        <!-- フラット・プログレスバー -->
+        <div class="w-full h-2.5 bg-sand/70 rounded-full overflow-hidden">
+          <div id="clip-progress-bar" class="h-full bg-sage transition-all duration-150 rounded-full" style="width: 0%;"></div>
         </div>
 
-        <!-- 再生ボタン群 ＋ 自動遷移チェックボックス -->
+        <!-- 再生ボタン群 ＋ 次動画へ自動でチェックボックス -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
           <div class="flex items-center gap-2">
             <button id="btn-prev" type="button"
-              class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-bold text-slate-200 transition whitespace-nowrap">
+              class="flex-1 sm:flex-none px-4 py-2 rounded-full bg-surface hover:bg-sand/50 text-xs sm:text-sm font-bold text-ink border border-sand transition whitespace-nowrap">
               ⏮ 前へ
             </button>
             <button id="btn-play-pause" type="button"
-              class="flex-1 sm:flex-none min-w-[120px] px-5 py-2.5 rounded-xl bg-sage hover:bg-sage-dark text-xs sm:text-sm font-bold text-white shadow transition whitespace-nowrap">
+              class="flex-1 sm:flex-none min-w-[120px] px-5 py-2 rounded-full bg-sage hover:bg-sage-dark text-xs sm:text-sm font-bold text-white transition whitespace-nowrap">
               ▶ 再生
             </button>
             <button id="btn-next" type="button"
-              class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-bold text-slate-200 transition whitespace-nowrap">
+              class="flex-1 sm:flex-none px-4 py-2 rounded-full bg-surface hover:bg-sand/50 text-xs sm:text-sm font-bold text-ink border border-sand transition whitespace-nowrap">
               ⏭ 次へ
             </button>
           </div>
 
-          <label class="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-300 cursor-pointer select-none self-end sm:self-auto py-1">
-            <input id="chk-auto-advance" type="checkbox" checked class="w-4 h-4 rounded accent-teal-500">
+          <label class="inline-flex items-center gap-2 text-xs sm:text-sm text-ink cursor-pointer select-none self-end sm:self-auto py-1">
+            <input id="chk-auto-advance" type="checkbox" checked class="w-4 h-4 rounded accent-[#4A6B5D]">
             <span class="whitespace-nowrap">次動画へ自動で</span>
           </label>
         </div>
       </div>
 
       <!-- =========================================================
-           🎛️ 秒数微調整（チューナー）パネル
+           🎛️ 秒数微調整（チューナー）パネル（フラット＆ナチュラル）
            ========================================================= -->
-      <div id="tuner-panel" class="hidden bg-slate-900 rounded-xl p-4 sm:p-5 border border-amber-500/40 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+      <div id="tuner-panel" class="hidden bg-linen rounded-xl p-4 sm:p-5 border border-sand space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sand pb-3">
           <div>
-            <h3 class="text-sm font-bold text-amber-300">🎛️ 秒数微調整（チューナーモード）</h3>
-            <p class="text-[11px] text-slate-400 mt-0.5">現在の区間の開始・終了秒を調整できます（変更は自動でブラウザに保存されます）。</p>
+            <h3 class="text-sm font-bold text-ink">🎛️ 秒数微調整（チューナーモード）</h3>
+            <p class="text-[11px] text-muted mt-0.5">現在の区間の開始・終了秒を調整できます（変更は自動でブラウザに保存されます）。</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button id="btn-reset-current" type="button"
-              class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-600 transition whitespace-nowrap">
+              class="px-3.5 py-1.5 rounded-full bg-surface hover:bg-sand/50 text-ink text-xs font-bold border border-sand transition whitespace-nowrap">
               初期値
             </button>
             <button id="btn-copy-json" type="button"
-              class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition whitespace-nowrap">
+              class="px-3.5 py-1.5 rounded-full bg-sage hover:bg-sage-dark text-white text-xs font-bold transition whitespace-nowrap">
               📋 設定データをコピー
             </button>
           </div>
@@ -275,37 +279,37 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <!-- 開始秒 -->
-          <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2.5">
+          <div class="bg-surface p-3.5 rounded-xl border border-sand space-y-2.5">
             <div class="flex items-center justify-between">
-              <span class="text-slate-400 font-bold">開始秒 (startSec)</span>
-              <span id="tuner-start-fmt" class="font-mono text-amber-300 font-bold">01:09</span>
+              <span class="text-muted font-bold">開始秒 (startSec)</span>
+              <span id="tuner-start-fmt" class="font-mono text-sage-dark font-bold">01:09</span>
             </div>
             <div class="flex items-center justify-between gap-1">
-              <button data-target="start" data-delta="-5" type="button" class="tuner-adj flex-1 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg font-mono">-5s</button>
-              <button data-target="start" data-delta="-1" type="button" class="tuner-adj flex-1 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg font-mono">-1s</button>
-              <input id="tuner-start-input" type="number" min="0" class="w-16 text-center bg-slate-900 border border-slate-700 rounded-lg py-2 font-mono font-bold text-white" value="69">
-              <button data-target="start" data-delta="1" type="button" class="tuner-adj flex-1 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg font-mono">+1s</button>
-              <button data-target="start" data-delta="5" type="button" class="tuner-adj flex-1 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg font-mono">+5s</button>
+              <button data-target="start" data-delta="-5" type="button" class="tuner-adj flex-1 py-2 bg-linen hover:bg-sand/60 border border-sand rounded-lg font-mono text-ink">-5s</button>
+              <button data-target="start" data-delta="-1" type="button" class="tuner-adj flex-1 py-2 bg-linen hover:bg-sand/60 border border-sand rounded-lg font-mono text-ink">-1s</button>
+              <input id="tuner-start-input" type="number" min="0" class="w-16 text-center bg-linen border border-sand rounded-lg py-2 font-mono font-bold text-ink" value="69">
+              <button data-target="start" data-delta="1" type="button" class="tuner-adj flex-1 py-2 bg-linen hover:bg-sand/60 border border-sand rounded-lg font-mono text-ink">+1s</button>
+              <button data-target="start" data-delta="5" type="button" class="tuner-adj flex-1 py-2 bg-linen hover:bg-sand/60 border border-sand rounded-lg font-mono text-ink">+5s</button>
             </div>
-            <button id="btn-set-cur-start" type="button" class="w-full py-2 rounded-lg bg-slate-800 hover:bg-teal-900/60 text-teal-300 border border-slate-700 font-bold transition">
+            <button id="btn-set-cur-start" type="button" class="w-full py-2 rounded-full bg-sage-light hover:bg-sage/20 text-sage-dark border border-sage/25 font-bold transition">
               📍 現在位置をセット
             </button>
           </div>
 
           <!-- 終了秒 -->
-          <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2.5">
+          <div class="bg-surface p-3.5 rounded-xl border border-sand space-y-2.5">
             <div class="flex items-center justify-between">
-              <span class="text-slate-400 font-bold">終了秒 (endSec)</span>
-              <span id="tuner-end-fmt" class="font-mono text-amber-300 font-bold">02:09</span>
+              <span class="text-muted font-bold">終了秒 (endSec)</span>
+              <span id="tuner-end-fmt" class="font-mono text-sage-dark font-bold">02:09</span>
             </div>
             <div class="flex items-center justify-between gap-1">
-              <button data-target="end" data-delta="-5" type="button" class="tuner-adj flex-1 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg font-mono">-5s</button>
-              <button data-target="end" data-delta="-1" type="button" class="tuner-adj flex-1 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg font-mono">-1s</button>
-              <input id="tuner-end-input" type="number" min="5" class="w-16 text-center bg-slate-900 border border-slate-700 rounded-lg py-2 font-mono font-bold text-white" value="129">
-              <button data-target="end" data-delta="1" type="button" class="tuner-adj flex-1 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg font-mono">+1s</button>
-              <button data-target="end" data-delta="5" type="button" class="tuner-adj flex-1 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg font-mono">+5s</button>
+              <button data-target="end" data-delta="-5" type="button" class="tuner-adj flex-1 py-2 bg-linen hover:bg-sand/60 border border-sand rounded-lg font-mono text-ink">-5s</button>
+              <button data-target="end" data-delta="-1" type="button" class="tuner-adj flex-1 py-2 bg-linen hover:bg-sand/60 border border-sand rounded-lg font-mono text-ink">-1s</button>
+              <input id="tuner-end-input" type="number" min="5" class="w-16 text-center bg-linen border border-sand rounded-lg py-2 font-mono font-bold text-ink" value="129">
+              <button data-target="end" data-delta="1" type="button" class="tuner-adj flex-1 py-2 bg-linen hover:bg-sand/60 border border-sand rounded-lg font-mono text-ink">+1s</button>
+              <button data-target="end" data-delta="5" type="button" class="tuner-adj flex-1 py-2 bg-linen hover:bg-sand/60 border border-sand rounded-lg font-mono text-ink">+5s</button>
             </div>
-            <button id="btn-set-cur-end" type="button" class="w-full py-2 rounded-lg bg-slate-800 hover:bg-teal-900/60 text-teal-300 border border-slate-700 font-bold transition">
+            <button id="btn-set-cur-end" type="button" class="w-full py-2 rounded-full bg-sage-light hover:bg-sage/20 text-sage-dark border border-sage/25 font-bold transition">
               🏁 現在位置をセット
             </button>
           </div>
@@ -313,20 +317,20 @@
 
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
           <div class="flex items-center gap-3 text-xs">
-            <a id="tuner-yt-link" href="#" target="_blank" rel="noopener noreferrer" class="text-teal-300 hover:underline font-bold">
+            <a id="tuner-yt-link" href="#" target="_blank" rel="noopener noreferrer" class="text-sage-dark hover:underline font-bold">
               ↗ この動画をYouTubeで開く
             </a>
-            <span id="tuner-feedback" class="text-amber-300 font-medium"></span>
+            <span id="tuner-feedback" class="text-clay font-medium"></span>
           </div>
-          <button id="btn-test-cue" type="button" class="px-4 py-2 rounded-xl bg-sage hover:bg-sage-dark text-white text-xs font-bold shadow transition">
+          <button id="btn-test-cue" type="button" class="px-4 py-2 rounded-full bg-sage hover:bg-sage-dark text-white text-xs font-bold transition">
             🔄 頭出しテスト
           </button>
         </div>
 
         <!-- ひっそり配置する「全区間を初期化」フッター -->
-        <div class="pt-3 mt-2 border-t border-slate-800/80 flex justify-end">
+        <div class="pt-3 mt-2 border-t border-sand flex justify-end">
           <button id="btn-open-reset-all-modal" type="button"
-            class="px-2.5 py-1 rounded-md text-[11px] text-slate-500 hover:text-slate-300 border border-slate-800 hover:border-slate-700 transition">
+            class="px-2.5 py-1 rounded-full text-[11px] text-muted hover:text-ink border border-sand bg-surface/60 hover:bg-surface transition">
             全区間を初期化
           </button>
         </div>
@@ -334,13 +338,13 @@
     </section>
 
     <!-- 3. インタラクティブ・プレイリスト -->
-    <section class="bg-white rounded-2xl p-4 sm:p-6 border border-stone-200 shadow-sm space-y-3">
-      <div class="flex items-center justify-between border-b border-stone-200 pb-3">
+    <section class="bg-surface rounded-2xl p-4 sm:p-6 border border-sand space-y-3">
+      <div class="flex items-center justify-between border-b border-sand pb-3">
         <div>
-          <h3 class="font-bold text-slate-900 text-sm sm:text-base">コース内プレイリスト</h3>
-          <p class="text-xs text-slate-500 mt-0.5">タップするとその区間からすぐに頭出し再生します。</p>
+          <h3 class="font-bold text-ink text-sm sm:text-base">コース内プレイリスト</h3>
+          <p class="text-xs text-muted mt-0.5">タップするとその区間からすぐに頭出し再生します。</p>
         </div>
-        <span id="playlist-total-badge" class="text-xs font-mono font-bold bg-linen text-slate-700 px-3 py-1 rounded-xl border border-stone-200">
+        <span id="playlist-total-badge" class="text-xs font-mono font-bold bg-linen text-ink px-3 py-1 rounded-full border border-sand">
           15:00
         </span>
       </div>
@@ -353,21 +357,21 @@
   <!-- =========================================================
        全区間初期化 確認モーダルポップアップ（OK / NO）
        ========================================================= -->
-  <div id="reset-all-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="reset-all-modal-title">
-    <div class="w-full max-w-sm bg-white rounded-2xl p-6 shadow-2xl border border-stone-200 space-y-5">
+  <div id="reset-all-modal" class="hidden fixed inset-0 z-50 bg-ink/50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="reset-all-modal-title">
+    <div class="w-full max-w-sm bg-surface rounded-2xl p-6 border border-sand space-y-5">
       <div class="space-y-2">
-        <h3 id="reset-all-modal-title" class="text-base font-bold text-slate-900">全区間の初期化</h3>
-        <p class="text-sm text-slate-600 leading-relaxed">
+        <h3 id="reset-all-modal-title" class="font-serif text-base font-semibold text-ink">全区間の初期化</h3>
+        <p class="text-sm text-muted leading-relaxed">
           すべての区間の秒数調整を初期値に戻しますか？
         </p>
       </div>
       <div class="grid grid-cols-2 gap-2.5">
         <button id="btn-modal-cancel" type="button"
-          class="py-2.5 px-3 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs sm:text-sm font-bold transition">
+          class="py-2.5 px-3 rounded-full bg-linen hover:bg-sand/60 text-ink text-xs sm:text-sm font-bold border border-sand transition">
           NO（キャンセル）
         </button>
         <button id="btn-modal-confirm" type="button"
-          class="py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+          class="py-2.5 px-3 rounded-full bg-clay hover:bg-clay/90 text-white text-xs sm:text-sm font-bold transition">
           OK（初期化する）
         </button>
       </div>
@@ -375,7 +379,7 @@
   </div>
 
   <!-- トースト通知 -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg border border-slate-700 opacity-0 pointer-events-none transition-opacity duration-300 whitespace-nowrap">
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-ink text-white text-xs font-bold px-4 py-2.5 rounded-full opacity-0 pointer-events-none transition-opacity duration-300 whitespace-nowrap">
     通知
   </div>
 
@@ -649,9 +653,9 @@
 
       const bar = document.getElementById('phase-breakdown-bar');
       bar.innerHTML = [1, 2, 3, 4].map(p => `
-        <div class="bg-linen rounded-lg px-2.5 py-1.5 border border-stone-200 flex items-center justify-between">
-          <span class="font-bold text-slate-700 truncate">${phaseNames[p]}</span>
-          <span class="font-mono font-bold text-sage ml-1">${fmtTime(phaseSecs[p])}</span>
+        <div class="bg-linen rounded-xl px-3 py-2 border border-sand flex items-center justify-between">
+          <span class="font-bold text-ink truncate">${phaseNames[p]}</span>
+          <span class="font-mono font-bold text-sage-dark ml-1">${fmtTime(phaseSecs[p])}</span>
         </div>
       `).join('');
     }
@@ -659,10 +663,10 @@
     function renderPlaylist() {
       const list = document.getElementById('playlist-list');
       const phaseColors = {
-        1: 'bg-teal-50 text-teal-800 border-teal-200',
-        2: 'bg-sky-50 text-sky-800 border-sky-200',
-        3: 'bg-indigo-50 text-indigo-800 border-indigo-200',
-        4: 'bg-amber-50 text-amber-800 border-amber-200'
+        1: 'bg-sage-light text-sage-dark border-sage/25',
+        2: 'bg-linen text-ink border-sand',
+        3: 'bg-clay-light text-clay border-clay/25',
+        4: 'bg-linen text-muted border-sand'
       };
 
       list.innerHTML = activePlaylist.map((seg, idx) => {
@@ -673,22 +677,22 @@
           <button type="button" onclick="selectPlaylistItem(${idx})"
             class="w-full text-left p-3 rounded-xl border transition flex items-center justify-between gap-3 ${
               isCurrent
-                ? 'border-sage bg-sage-light/70 shadow-sm'
-                : 'border-stone-200 bg-linen/50 hover:border-stone-300'
+                ? 'border-sage bg-sage-light/70'
+                : 'border-sand bg-linen/60 hover:border-sage/40'
             }">
             <div class="min-w-0 space-y-1">
               <div class="flex flex-wrap items-center gap-1.5">
-                <span class="text-[11px] font-mono font-bold text-slate-400">#${String(idx + 1).padStart(2, '0')}</span>
-                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded border ${phaseColors[seg.phase]}">Phase ${seg.phase}</span>
-                <span class="text-[10px] font-bold text-coral bg-coral-light px-1.5 py-0.5 rounded">${seg.muscle}</span>
-                <span class="text-[10px] font-mono text-slate-500 bg-white/80 px-1.5 py-0.5 rounded border border-stone-200">${seg.videoId}</span>
-                ${isSameAsPrev ? '<span class="text-[10px] font-bold text-sage bg-sage-light px-1.5 py-0.5 rounded">⚡連続シーク</span>' : ''}
+                <span class="text-[11px] font-mono font-bold text-muted">#${String(idx + 1).padStart(2, '0')}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${phaseColors[seg.phase]}">Phase ${seg.phase}</span>
+                <span class="text-[10px] font-bold text-clay bg-clay-light px-2 py-0.5 rounded-full border border-clay/20">${seg.muscle}</span>
+                <span class="text-[10px] font-mono text-muted bg-surface px-2 py-0.5 rounded-full border border-sand">${seg.videoId}</span>
+                ${isSameAsPrev ? '<span class="text-[10px] font-bold text-sage-dark bg-sage-light px-2 py-0.5 rounded-full border border-sage/20">⚡連続シーク</span>' : ''}
               </div>
-              <div class="text-xs sm:text-sm font-bold text-slate-900 truncate">${seg.title}</div>
+              <div class="text-xs sm:text-sm font-bold text-ink truncate">${seg.title}</div>
             </div>
             <div class="text-right shrink-0">
-              <div class="text-xs font-mono font-bold ${isCurrent ? 'text-sage' : 'text-slate-700'}">${dur}秒</div>
-              <div class="text-[10px] font-mono text-slate-500">${fmtTime(seg.startSec)}–${fmtTime(seg.endSec)}</div>
+              <div class="text-xs font-mono font-bold ${isCurrent ? 'text-sage-dark' : 'text-ink'}">${dur}秒</div>
+              <div class="text-[10px] font-mono text-muted">${fmtTime(seg.startSec)}–${fmtTime(seg.endSec)}</div>
             </div>
           </button>
         `;
@@ -878,20 +882,20 @@
       const btnSeated = document.getElementById('btn-posture-seated');
       const btnSupine = document.getElementById('btn-posture-supine');
       if (currentPosture === 'seated') {
-        btnSeated.className = 'p-3.5 rounded-xl border-2 border-sage bg-sage-light/60 text-left transition flex items-start justify-between gap-2';
-        btnSeated.querySelector('.posture-tag').className = 'posture-tag text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-sage border border-teal-200 shrink-0';
+        btnSeated.className = 'p-3.5 rounded-xl border border-sage bg-sage-light/70 text-left transition flex items-start justify-between gap-2';
+        btnSeated.querySelector('.posture-tag').className = 'posture-tag text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sage text-white shrink-0';
         btnSeated.querySelector('.posture-tag').textContent = '選択中';
 
-        btnSupine.className = 'p-3.5 rounded-xl border border-stone-200 bg-linen/70 hover:border-stone-300 text-left transition flex items-start justify-between gap-2';
-        btnSupine.querySelector('.posture-tag').className = 'posture-tag text-[11px] font-medium px-2 py-0.5 rounded-full bg-stone-100 text-slate-500 shrink-0';
+        btnSupine.className = 'p-3.5 rounded-xl border border-sand bg-linen/75 hover:border-sage/50 text-left transition flex items-start justify-between gap-2';
+        btnSupine.querySelector('.posture-tag').className = 'posture-tag text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-surface text-muted border border-sand shrink-0';
         btnSupine.querySelector('.posture-tag').textContent = '切替';
       } else {
-        btnSupine.className = 'p-3.5 rounded-xl border-2 border-sage bg-sage-light/60 text-left transition flex items-start justify-between gap-2';
-        btnSupine.querySelector('.posture-tag').className = 'posture-tag text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-sage border border-teal-200 shrink-0';
+        btnSupine.className = 'p-3.5 rounded-xl border border-sage bg-sage-light/70 text-left transition flex items-start justify-between gap-2';
+        btnSupine.querySelector('.posture-tag').className = 'posture-tag text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sage text-white shrink-0';
         btnSupine.querySelector('.posture-tag').textContent = '選択中';
 
-        btnSeated.className = 'p-3.5 rounded-xl border border-stone-200 bg-linen/70 hover:border-stone-300 text-left transition flex items-start justify-between gap-2';
-        btnSeated.querySelector('.posture-tag').className = 'posture-tag text-[11px] font-medium px-2 py-0.5 rounded-full bg-stone-100 text-slate-500 shrink-0';
+        btnSeated.className = 'p-3.5 rounded-xl border border-sand bg-linen/75 hover:border-sage/50 text-left transition flex items-start justify-between gap-2';
+        btnSeated.querySelector('.posture-tag').className = 'posture-tag text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-surface text-muted border border-sand shrink-0';
         btnSeated.querySelector('.posture-tag').textContent = '切替';
       }
     }
@@ -912,28 +916,28 @@
       btn.addEventListener('click', () => {
         currentDuration = Number(btn.dataset.dur);
         document.querySelectorAll('.dur-btn').forEach(b => {
-          b.className = 'dur-btn p-2.5 sm:p-3 rounded-xl border border-stone-200 bg-linen/70 hover:border-stone-300 text-center transition';
-          b.querySelector('.dur-main').className = 'dur-main text-sm sm:text-base font-bold text-slate-900 mt-0.5';
+          b.className = 'dur-btn p-2.5 sm:p-3 rounded-xl border border-sand bg-linen/75 hover:border-sage/50 text-center transition';
+          b.querySelector('.dur-main').className = 'dur-main text-sm sm:text-base font-bold text-ink mt-0.5';
           const d = Number(b.dataset.dur);
-          b.querySelector('.dur-sub').className = `dur-sub text-[11px] font-bold ${d === 10 ? 'text-amber-600' : d === 15 ? 'text-sage' : 'text-coral'}`;
+          b.querySelector('.dur-sub').className = `dur-sub text-[11px] font-bold ${d === 10 ? 'text-clay' : d === 15 ? 'text-sage' : 'text-sage-dark'}`;
         });
-        btn.className = 'dur-btn p-2.5 sm:p-3 rounded-xl border-2 border-sage bg-sage text-white text-center shadow-sm transition';
+        btn.className = 'dur-btn p-2.5 sm:p-3 rounded-xl border border-sage bg-sage text-white text-center transition';
         btn.querySelector('.dur-main').className = 'dur-main text-sm sm:text-base font-bold text-white mt-0.5';
-        btn.querySelector('.dur-sub').className = 'dur-sub text-[11px] font-bold text-teal-100';
+        btn.querySelector('.dur-sub').className = 'dur-sub text-[11px] font-medium text-sage-light';
         buildPlaylist(false);
       });
     });
 
     // ヘッダーモード切替
     document.getElementById('mode-player-btn').addEventListener('click', () => {
-      document.getElementById('mode-player-btn').className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-sage text-white shadow-sm transition whitespace-nowrap';
-      document.getElementById('mode-tuner-btn').className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition whitespace-nowrap';
+      document.getElementById('mode-player-btn').className = 'px-4 py-1.5 rounded-full text-xs font-bold bg-sage text-white transition whitespace-nowrap';
+      document.getElementById('mode-tuner-btn').className = 'px-4 py-1.5 rounded-full text-xs font-medium text-muted hover:text-ink transition whitespace-nowrap';
       document.getElementById('tuner-panel').classList.add('hidden');
     });
 
     document.getElementById('mode-tuner-btn').addEventListener('click', () => {
-      document.getElementById('mode-tuner-btn').className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-coral text-white shadow-sm transition whitespace-nowrap';
-      document.getElementById('mode-player-btn').className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition whitespace-nowrap';
+      document.getElementById('mode-tuner-btn').className = 'px-4 py-1.5 rounded-full text-xs font-bold bg-clay text-white transition whitespace-nowrap';
+      document.getElementById('mode-player-btn').className = 'px-4 py-1.5 rounded-full text-xs font-medium text-muted hover:text-ink transition whitespace-nowrap';
       document.getElementById('tuner-panel').classList.remove('hidden');
     });
 
