@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- YouTube埋め込み時のエラー153対策：Refererヘッダーを安全に送信 -->
   <meta name="referrer" content="strict-origin-when-cross-origin">
+  <!-- ホーム画面追加（PWA）用アイコン設定 -->
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="icon" type="image/png" href="icon.png">
+  <meta name="apple-mobile-web-app-title" content="Stretch Flow">
   <title>Stretch Flow Player｜首・肩・背中 タイムスタンプ連動ストレッチ</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -51,7 +55,7 @@
           </h1>
         </div>
         <span id="env-status-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sage-light text-sage border border-teal-200 whitespace-nowrap shrink-0">
-          v1.1
+          v1.2
         </span>
       </div>
 
@@ -222,36 +226,36 @@
         </div>
 
         <!-- 残り時間・プログレスバー・再生操作 -->
-        <div class="md:col-span-7 space-y-3">
-          <div class="flex items-center justify-between text-xs">
-            <span class="text-slate-400">区間残り時間</span>
-            <span class="font-mono text-base sm:text-lg font-bold text-teal-300">
-              <span id="clip-remaining-sec">30.0</span> <span class="text-xs font-sans font-normal text-slate-400">秒</span>
-            </span>
+      <!-- コンパクト操作コントロールバー（2Dキャンバス削除・動画重視レイアウト） -->
+      <div class="bg-slate-900/90 rounded-xl p-3.5 sm:p-4 border border-slate-800 space-y-3">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-slate-400">区間残り時間</span>
+          <span class="font-mono text-base sm:text-lg font-bold text-teal-300">
+            <span id="clip-remaining-sec">30.0</span> <span class="text-xs font-sans font-normal text-slate-400">秒</span>
+          </span>
+        </div>
+
+        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+          <div id="clip-progress-bar" class="h-full bg-gradient-to-r from-teal-400 to-coral transition-all duration-150 rounded-full" style="width: 0%;"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+          <div class="flex items-center gap-1.5">
+            <button id="btn-prev" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition">
+              ⏮ 前へ
+            </button>
+            <button id="btn-play-pause" type="button" class="px-4 py-2 rounded-xl bg-sage hover:bg-sage-dark text-xs font-bold text-white shadow transition">
+              ▶ 再生
+            </button>
+            <button id="btn-next" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition">
+              ⏭ 次へ
+            </button>
           </div>
 
-          <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
-            <div id="clip-progress-bar" class="h-full bg-gradient-to-r from-teal-400 to-coral transition-all duration-100 rounded-full" style="width: 0%;"></div>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-            <div class="flex items-center gap-1.5">
-              <button id="btn-prev" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition">
-                ⏮ 前へ
-              </button>
-              <button id="btn-play-pause" type="button" class="px-4 py-2 rounded-xl bg-sage hover:bg-sage-dark text-xs font-bold text-white shadow transition">
-                ▶ 再生
-              </button>
-              <button id="btn-next" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition">
-                ⏭ 次へ
-              </button>
-            </div>
-
-            <label class="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer select-none">
-              <input id="chk-auto-advance" type="checkbox" checked class="w-4 h-4 rounded accent-teal-500">
-              <span>終了秒で自動次へ</span>
-            </label>
-          </div>
+          <label class="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer select-none">
+            <input id="chk-auto-advance" type="checkbox" checked class="w-4 h-4 rounded accent-teal-500">
+            <span>終了秒で自動次へ</span>
+          </label>
         </div>
       </div>
 
@@ -355,68 +359,68 @@
 
   <script>
     // =========================================================================
-    // 1. DeepSearch厳選 YouTube動画データセット（座位 / 仰向け × 10・15・20分）
+    // 1. DeepSearch厳選 YouTube動画データセット（同一動画ID連続配置で広告軽減）
     // =========================================================================
-    const STORAGE_KEY = 'stretch_flow_custom_timings_v1';
+    const STORAGE_KEY = 'stretch_flow_custom_timings_v2';
 
     const DEFAULT_SEGMENTS = [
       // ----------------- 🪑 座位（椅子に座った状態） -----------------
-      // Phase 1: 準備・胸鎖乳突筋 / 呼吸
-      { id: 'S1', posture: 'seated', tiers: [10, 15, 20], phase: 1, title: '椅子座位・横隔膜ほぐし＆導入呼吸', muscle: '横隔膜・胸郭', channel: 'APULA', videoId: 'j7GVTlLdXjg', startSec: 30, endSec: 90, instruction: '椅子に浅めに座り、みぞおちの力を抜いて鼻から4秒吸い・口から8秒かけて長く吐きます。' },
-      { id: 'S2', posture: 'seated', tiers: [10, 15, 20], phase: 1, title: '深層ネックリリース（チャプター01:09抽出）', muscle: '胸鎖乳突筋・首', channel: '専門解説', videoId: 'SbazBe5Kp14', startSec: 69, endSec: 129, instruction: '片手で座面の端を軽く掴んで肩を固定し、反対側へゆっくり首を倒します（左右30秒ずつ）。' },
-      { id: 'S3', posture: 'seated', tiers: [15, 20], phase: 1, title: '後頭下筋群・スマホ首リセット（03:06抽出）', muscle: '後頭下筋・首', channel: '専門解説', videoId: 'SbazBe5Kp14', startSec: 186, endSec: 246, instruction: '後頭部のくぼみに親指を添え、顎を軽く引いたまま深呼吸して首の付け根を緩めます。' },
-      { id: 'S4', posture: 'seated', tiers: [20], phase: 1, title: '鎖骨周囲＆首前ラインの筋膜リリース', muscle: '胸鎖乳突筋', channel: 'APULA', videoId: 'SpXmvZgjM9g', startSec: 45, endSec: 105, instruction: '鎖骨の下に両手を重ねて皮膚を軽く押さえ、顎をわずかに斜め上へ傾けて首前を伸ばします。' },
+      // Phase 1: 準備・胸鎖乳突筋・首（SbazBe5Kp14 を3区間連続配置）
+      { id: 'S1', posture: 'seated', tiers: [10, 15, 20], phase: 1, title: '深層ネックリリース（01:09抽出）', muscle: '胸鎖乳突筋・首', channel: '専門解説', videoId: 'SbazBe5Kp14', startSec: 69, endSec: 129, instruction: '片手で座面の端を軽く掴んで肩を固定し、反対側へゆっくり首を倒します（左右30秒ずつ）。' },
+      { id: 'S2', posture: 'seated', tiers: [10, 15, 20], phase: 1, title: '後頭下筋群・スマホ首リセット（03:06抽出）', muscle: '後頭下筋・首', channel: '専門解説', videoId: 'SbazBe5Kp14', startSec: 186, endSec: 246, instruction: '後頭部のくぼみに親指を添え、顎を軽く引いたまま深呼吸して首の付け根を緩めます。' },
+      { id: 'S3', posture: 'seated', tiers: [10, 15, 20], phase: 1, title: '肩甲挙筋の斜め前ストレッチ（04:38抽出）', muscle: '肩甲挙筋', channel: '専門解説', videoId: 'SbazBe5Kp14', startSec: 278, endSec: 338, instruction: '鼻先を反対側の脇の下へ向け、後頭部に手を添えて腕の重みだけでじんわり伸ばします。' },
+      { id: 'S4', posture: 'seated', tiers: [20], phase: 1, title: '鎖骨周囲＆首前ラインの筋膜リリース', muscle: '胸鎖乳突筋', channel: 'APULA', videoId: 'j7GVTlLdXjg', startSec: 30, endSec: 90, instruction: '鎖骨の下に両手を重ねて皮膚を軽く押さえ、顎をわずかに斜め上へ傾けて首前を伸ばします。' },
 
-      // Phase 2: 肩甲挙筋・肩甲骨はがし
-      { id: 'S5', posture: 'seated', tiers: [10, 15, 20], phase: 2, title: '肩甲挙筋の斜め前ストレッチ（04:38抽出）', muscle: '肩甲挙筋', channel: '専門解説', videoId: 'SbazBe5Kp14', startSec: 278, endSec: 338, instruction: '鼻先を反対側の脇の下へ向け、後頭部に手を添えて腕の重みだけでじんわり伸ばします。' },
-      { id: 'S6', posture: 'seated', tiers: [10, 15, 20], phase: 2, title: 'GENRYU式・肩甲骨内転＆下制（STEP1）', muscle: '肩甲骨・菱形筋', channel: 'GENRYU', videoId: '8FJqccAkcm0', startSec: 75, endSec: 135, instruction: '肘を90度に曲げて脇を締め、背骨に向かって左右の肩甲骨をゆっくり寄せて下げます。' },
-      { id: 'S7', posture: 'seated', tiers: [10, 15, 20], phase: 2, title: '椅子座位・巻き肩＆大胸筋リセット', muscle: '大胸筋・肩甲骨', channel: '専門解説', videoId: 'TbpzWIfeU0k', startSec: 90, endSec: 150, instruction: '背もたれの端を片手で掴み、上体を反対へ軽くひねって胸の前側を大きく開きます。' },
-      { id: 'S8', posture: 'seated', tiers: [15, 20], phase: 2, title: 'AKS療法・肩甲骨周囲の関節リリース', muscle: '肩甲挙筋・肩甲骨', channel: 'AKS®', videoId: 'wdufsWLB0N0', startSec: 60, endSec: 120, instruction: '肩の力を抜き、小さな動きで肩甲骨を上下・前後に滑らせて癒着をほどきます。' },
+      // Phase 2: 肩甲挙筋・肩甲骨はがし（8FJqccAkcm0 STEP1/STEP2 を連続配置）
+      { id: 'S5', posture: 'seated', tiers: [10, 15, 20], phase: 2, title: 'GENRYU式・肩甲骨内転＆下制（STEP1）', muscle: '肩甲骨・菱形筋', channel: 'GENRYU', videoId: '8FJqccAkcm0', startSec: 75, endSec: 135, instruction: '肘を90度に曲げて脇を締め、背骨に向かって左右の肩甲骨をゆっくり寄せて下げます。' },
+      { id: 'S6', posture: 'seated', tiers: [10, 15, 20], phase: 2, title: 'GENRYU式・巻き肩＆胸郭開放（STEP2）', muscle: '大胸筋・肩甲骨', channel: 'GENRYU', videoId: '8FJqccAkcm0', startSec: 180, endSec: 240, instruction: '胸の前側を大きく開き、肩甲骨を背中の中心へ寄せて巻き肩をリセットします。' },
+      { id: 'S7', posture: 'seated', tiers: [15, 20], phase: 2, title: '椅子座位・肩甲骨はがし可動域アップ', muscle: '肩甲骨・前鋸筋', channel: '専門解説', videoId: 'TbpzWIfeU0k', startSec: 90, endSec: 150, instruction: '背もたれの端を片手で掴み、上体を反対へ軽くひねって胸と肩甲骨周りを広げます。' },
+      { id: 'S8', posture: 'seated', tiers: [15, 20], phase: 2, title: '椅子座位・肩甲骨スライド＆脱力', muscle: '肩甲挙筋・肩甲骨', channel: '専門解説', videoId: 'TbpzWIfeU0k', startSec: 180, endSec: 240, instruction: '肩の力を抜き、小さな動きで肩甲骨を上下・前後に滑らせて癒着をほどきます。' },
       { id: 'S9', posture: 'seated', tiers: [20], phase: 2, title: '科学ベース・背中首肩の連動はがし', muscle: '肩甲骨・前鋸筋', channel: '専門解説', videoId: 'bzGMeDoGpeA', startSec: 110, endSec: 170, instruction: '両腕を前へ押し出して肩甲骨を外へ広げ、次に肘を後ろへ引いて胸を開きます。' },
 
-      // Phase 3: 広背筋・背中・PNF
-      { id: 'S10', posture: 'seated', tiers: [10, 15, 20], phase: 3, title: '椅子座位・広背筋の体側ストレッチ（左右）', muscle: '広背筋', channel: '専門解説', videoId: 'fp4tGT6xI0w', startSec: 65, endSec: 125, instruction: '片腕を天井へ伸ばして手首を持ち、お尻が浮かないよう坐骨を安定させて真横へ倒します。' },
-      { id: 'S11', posture: 'seated', tiers: [10, 15, 20], phase: 3, title: 'GronG監修・背もたれ胸椎伸展ストレッチ', muscle: '広背筋・胸椎', channel: 'GronG', videoId: 'X5_INp936zc', startSec: 90, endSec: 150, instruction: '頭の後ろで手を組み、背もたれの上端に背中を当てて息を吐きながら胸を天井へ開きます。' },
+      // Phase 3: 広背筋・背中・PNF（X5_INp936zc を連続配置）
+      { id: 'S10', posture: 'seated', tiers: [10, 15, 20], phase: 3, title: 'GronG監修・椅子座位 広背筋ストレッチ', muscle: '広背筋', channel: 'GronG', videoId: 'X5_INp936zc', startSec: 65, endSec: 125, instruction: '片腕を天井へ伸ばして手首を持ち、お尻が浮かないよう坐骨を安定させて真横へ倒します。' },
+      { id: 'S11', posture: 'seated', tiers: [10, 15, 20], phase: 3, title: 'GronG監修・背もたれ胸椎伸展ストレッチ', muscle: '広背筋・胸椎', channel: 'GronG', videoId: 'X5_INp936zc', startSec: 150, endSec: 210, instruction: '頭の後ろで手を組み、背もたれの上端に背中を当てて息を吐きながら胸を天井へ開きます。' },
       { id: 'S12', posture: 'seated', tiers: [15, 20], phase: 3, title: 'GENRYU 08:22区間・背中深部リリース', muscle: '広背筋・脊柱', channel: 'GENRYU', videoId: 'Y3fAPmp2w3w', startSec: 502, endSec: 562, instruction: '背中全体を丸めて肩甲骨の間を広げ、深い呼吸で背骨の両脇に空気を送り込みます。' },
       { id: 'S13', posture: 'seated', tiers: [15, 20], phase: 3, title: 'Y字キープ・僧帽筋下部アクティベーション', muscle: '僧帽筋下部', channel: 'Y系', videoId: '8QJavcQH-1M', startSec: 60, endSec: 120, instruction: '両腕を斜め上のY字へ上げ、親指を後ろへ向けながら肩甲骨を下へ引き下げます。' },
       { id: 'S14', posture: 'seated', tiers: [20], phase: 3, title: 'AKS療法・脊柱と肩甲帯のPNF脱力', muscle: '背中・脊柱', channel: 'AKS®', videoId: 'pP3_JoHexKk', startSec: 80, endSec: 140, instruction: '両手を胸の前で5秒軽く押し合い、フッと脱力することで背中の深層筋を緩めます。' },
 
-      // Phase 4: 僧帽筋・自律神経リラックス
-      { id: 'S15', posture: 'seated', tiers: [10, 15, 20], phase: 4, title: 'B-Flow式・座位クールダウン＆自律神経呼吸', muscle: '僧帽筋・自律神経', channel: 'B-Flow Mariko', videoId: 'EYqPH91q5nE', startSec: 420, endSec: 480, instruction: '背もたれに体を預けて目を閉じ、4秒吸い・8秒かけて細く長く吐き切ります。' },
-      { id: 'S16', posture: 'seated', tiers: [10, 15, 20], phase: 4, title: '肩の重み解放・仕上げのリラックス呼吸', muscle: '僧帽筋・全身', channel: 'B-Flow Mariko', videoId: 'D0LS8rVto0o', startSec: 480, endSec: 540, instruction: '吐く息ごとに両肩がストーンと床へ落ちていくイメージで、首と顎の力みを手放します。' },
-      { id: 'S17', posture: 'seated', tiers: [15, 20], phase: 4, title: '首の半円ロール＆副交感神経リセット', muscle: '僧帽筋上部', channel: 'B-Flow Mariko', videoId: 'EYqPH91q5nE', startSec: 500, endSec: 560, instruction: '顎を胸に近づけ、左右の肩へ振り子のようにゆっくり首を揺らして終了します。' },
-      { id: 'S18', posture: 'seated', tiers: [20], phase: 4, title: '20分仕上げ・深い静寂リラックス', muscle: '自律神経', channel: 'B-Flow Mariko', videoId: 'D0LS8rVto0o', startSec: 540, endSec: 600, instruction: '最後にもう一度大きく深呼吸し、軽くなった首・肩・背中を感じながら目を開けます。' },
+      // Phase 4: 僧帽筋・自律神経リラックス（EYqPH91q5nE を連続配置）
+      { id: 'S15', posture: 'seated', tiers: [10, 15, 20], phase: 4, title: 'B-Flow式・座位クールダウン＆自律神経呼吸', muscle: '僧帽筋・自律神経', channel: 'B-Flow Mariko', videoId: 'EYqPH91q5nE', startSec: 360, endSec: 420, instruction: '背もたれに体を預けて目を閉じ、4秒吸い・8秒かけて細く長く吐き切ります。' },
+      { id: 'S16', posture: 'seated', tiers: [10, 15, 20], phase: 4, title: 'B-Flow式・肩の重み解放リラックス', muscle: '僧帽筋・全身', channel: 'B-Flow Mariko', videoId: 'EYqPH91q5nE', startSec: 430, endSec: 490, instruction: '吐く息ごとに両肩がストーンと床へ落ちていくイメージで、首と顎の力みを手放します。' },
+      { id: 'S17', posture: 'seated', tiers: [15, 20], phase: 4, title: 'B-Flow式・首の半円ロール＆副交感神経リセット', muscle: '僧帽筋上部', channel: 'B-Flow Mariko', videoId: 'EYqPH91q5nE', startSec: 500, endSec: 560, instruction: '顎を胸に近づけ、左右の肩へ振り子のようにゆっくり首を揺らして終了します。' },
+      { id: 'S18', posture: 'seated', tiers: [20], phase: 4, title: '20分仕上げ・深い静寂リラックス', muscle: '自律神経', channel: 'B-Flow Mariko', videoId: 'D0LS8rVto0o', startSec: 500, endSec: 560, instruction: '最後にもう一度大きく深呼吸し、軽くなった首・肩・背中を感じながら目を開けます。' },
 
       // ----------------- 🛌 仰向け（ベッド・布団の上） -----------------
-      // Phase 1: 準備・胸鎖乳突筋 / 呼吸
+      // Phase 1: 準備・胸鎖乳突筋・呼吸（ODLT-kqwiuQ を連続配置）
       { id: 'L1', posture: 'supine', tiers: [10, 15, 20], phase: 1, title: 'ベッド仰向け・腹式呼吸＆横隔膜リリース', muscle: '横隔膜・胸郭', channel: '専門解説', videoId: 'ODLT-kqwiuQ', startSec: 30, endSec: 90, instruction: '両膝を立てて腰を寝具に預け、お腹に手を置いて4秒吸い・8秒吐く腹式呼吸を行います。' },
-      { id: 'L2', posture: 'supine', tiers: [10, 15, 20], phase: 1, title: '仰向け・後頭部ゆらし＆首深層リリース', muscle: '胸鎖乳突筋・首', channel: '専門解説', videoId: 'u5Fv3Bu8hMc', startSec: 60, endSec: 120, instruction: '枕を外して後頭部をベッドに預け、左右に小さく首を転がして首筋の緊張を解きます。' },
-      { id: 'L3', posture: 'supine', tiers: [15, 20], phase: 1, title: '仰向け・鎖骨下ほぐし＆顎引きリセット', muscle: '胸鎖乳突筋', channel: '専門解説', videoId: 'ODLT-kqwiuQ', startSec: 120, endSec: 180, instruction: '鎖骨の下を優しくさすりながら、後頭部で軽く寝具を押すように顎を1cm引きます。' },
+      { id: 'L2', posture: 'supine', tiers: [10, 15, 20], phase: 1, title: '仰向け・鎖骨下ほぐし＆顎引きリセット', muscle: '胸鎖乳突筋', channel: '専門解説', videoId: 'ODLT-kqwiuQ', startSec: 120, endSec: 180, instruction: '鎖骨の下を優しくさすりながら、後頭部で軽く寝具を押すように顎を1cm引きます。' },
+      { id: 'L3', posture: 'supine', tiers: [15, 20], phase: 1, title: '仰向け・後頭部ゆらし＆首深層リリース', muscle: '胸鎖乳突筋・首', channel: '専門解説', videoId: 'u5Fv3Bu8hMc', startSec: 60, endSec: 120, instruction: '枕を外して後頭部をベッドに預け、左右に小さく首を転がして首筋の緊張を解きます。' },
       { id: 'L4', posture: 'supine', tiers: [20], phase: 1, title: '寝たまま1分・首肩スイッチオフ', muscle: '首・肩甲挙筋', channel: 'リラックス系', videoId: 'lWv4_xxkdv0', startSec: 10, endSec: 70, instruction: '全身の力を抜き、首の後ろの隙間が寝具に沈み込む感覚を味わいながら呼吸します。' },
 
-      // Phase 2: 肩甲挙筋・肩甲骨はがし
-      { id: 'L5', posture: 'supine', tiers: [10, 15, 20], phase: 2, title: '寝たまま肩甲骨はがし・天井リーチ', muscle: '肩甲骨・前鋸筋', channel: '専門解説', videoId: 'bzrfZ-qVRh8', startSec: 50, endSec: 110, instruction: '両腕を天井へ伸ばし、肩甲骨をベッドから浮かせる→ストンと落とす動きを繰り返します。' },
-      { id: 'L6', posture: 'supine', tiers: [10, 15, 20], phase: 2, title: 'あゆむ整体式・仰向け肩甲骨プレス', muscle: '肩甲挙筋・菱形筋', channel: '@ayumuseitai', videoId: 'k9-lbYEOXr0', startSec: 180, endSec: 240, instruction: '両肘でベッドを軽く押し、胸を少し開いて肩甲骨を背骨側へ心地よく寄せます。' },
-      { id: 'L7', posture: 'supine', tiers: [10, 15, 20], phase: 2, title: '1分集中・肩甲骨上下スライド（仰向け）', muscle: '肩甲挙筋・僧帽筋', channel: '専門解説', videoId: 'BQEIlVCKWRA', startSec: 15, endSec: 75, instruction: '寝たまま肩を耳へ近づけて3秒キープし、一気に脱力して肩甲骨周りの血流を促します。' },
-      { id: 'L8', posture: 'supine', tiers: [15, 20], phase: 2, title: 'W字アーム・大胸筋＆巻き肩開放', muscle: '大胸筋・肩甲骨', channel: '専門解説', videoId: 'bzrfZ-qVRh8', startSec: 120, endSec: 180, instruction: '両肘を曲げてW字の形でベッドに広げ、腕の重みだけで胸と肩の前側を開きます。' },
-      { id: 'L9', posture: 'supine', tiers: [20], phase: 2, title: 'あゆむ整体式・肩甲骨裏側じっくりリリース', muscle: '肩甲骨・僧帽筋', channel: '@ayumuseitai', videoId: 'k9-lbYEOXr0', startSec: 260, endSec: 320, instruction: '自分を抱きしめるように両肩を掴み、左右に小さくゴロゴロ揺れて背中上部をほぐします。' },
+      // Phase 2: 肩甲挙筋・肩甲骨はがし（bzrfZ-qVRh8 と k9-lbYEOXr0 をそれぞれ連続配置）
+      { id: 'L5', posture: 'supine', tiers: [10, 15, 20], phase: 2, title: '寝たまま肩甲骨はがし・天井リーチ', muscle: '肩甲骨・前鋸筋', channel: '専門解説', videoId: 'bzrfZ-qVRh8', startSec: 40, endSec: 100, instruction: '両腕を天井へ伸ばし、肩甲骨をベッドから浮かせる→ストンと落とす動きを繰り返します。' },
+      { id: 'L6', posture: 'supine', tiers: [10, 15, 20], phase: 2, title: 'W字アーム・大胸筋＆巻き肩開放', muscle: '大胸筋・肩甲骨', channel: '専門解説', videoId: 'bzrfZ-qVRh8', startSec: 110, endSec: 170, instruction: '両肘を曲げてW字の形でベッドに広げ、腕の重みだけで胸と肩の前側を開きます。' },
+      { id: 'L7', posture: 'supine', tiers: [10, 15, 20], phase: 2, title: 'あゆむ整体式・仰向け肩甲骨プレス', muscle: '肩甲挙筋・菱形筋', channel: '@ayumuseitai', videoId: 'k9-lbYEOXr0', startSec: 180, endSec: 240, instruction: '両肘でベッドを軽く押し、胸を少し開いて肩甲骨を背骨側へ心地よく寄せます。' },
+      { id: 'L8', posture: 'supine', tiers: [15, 20], phase: 2, title: 'あゆむ整体式・肩甲骨裏側じっくりリリース', muscle: '肩甲骨・僧帽筋', channel: '@ayumuseitai', videoId: 'k9-lbYEOXr0', startSec: 260, endSec: 320, instruction: '自分を抱きしめるように両肩を掴み、左右に小さくゴロゴロ揺れて背中上部をほぐします。' },
+      { id: 'L9', posture: 'supine', tiers: [20], phase: 2, title: '1分集中・肩甲骨上下スライド（仰向け）', muscle: '肩甲挙筋・僧帽筋', channel: '専門解説', videoId: 'BQEIlVCKWRA', startSec: 15, endSec: 75, instruction: '寝たまま肩を耳へ近づけて3秒キープし、一気に脱力して肩甲骨周りの血流を促します。' },
 
-      // Phase 3: 広背筋・背中・PNF
+      // Phase 3: 広背筋・背中・PNF（8YinOZbYfzQ と rWA8gru78nk をそれぞれ連続配置）
       { id: 'L10', posture: 'supine', tiers: [10, 15, 20], phase: 3, title: '仰向けバンザイ伸び・広背筋ストレッチ', muscle: '広背筋', channel: '専門解説', videoId: '8YinOZbYfzQ', startSec: 60, endSec: 120, instruction: '膝を立てて腰が反らないように保ち、両手を組んで頭上へグーンと遠くへ伸ばします。' },
-      { id: 'L11', posture: 'supine', tiers: [10, 15, 20], phase: 3, title: '両膝抱え込み・背中＆脊柱ゆらし', muscle: '広背筋・脊柱', channel: '専門解説', videoId: 'rWA8gru78nk', startSec: 120, endSec: 180, instruction: '両膝を胸に抱え込み、吐く息で太ももをお腹へ引き寄せて背骨全体を丸く緩めます。' },
-      { id: 'L12', posture: 'supine', tiers: [15, 20], phase: 3, title: 'PNF理論・仰向け背中5秒プレス＆脱力', muscle: '広背筋・背中', channel: '専門解説', videoId: 'RrgBgiIuNFE', startSec: 140, endSec: 200, instruction: '背中と後頭部で5秒だけ軽くマットレスを押し、フッと力を抜いて深層筋を弛緩させます。' },
-      { id: 'L13', posture: 'supine', tiers: [15, 20], phase: 3, title: '仰向けワニのポーズ・背骨ツイスト（左右）', muscle: '広背筋・腰背部', channel: '専門解説', videoId: '8YinOZbYfzQ', startSec: 150, endSec: 210, instruction: '片膝を反対側へ倒して背骨を優しくひねり、反対の腕は肩の高さへ広げて深呼吸します。' },
-      { id: 'L14', posture: 'supine', tiers: [20], phase: 3, title: '膝立てワイパー・腰背部の徹底ゆるめ', muscle: '脊柱・腰背部', channel: '専門解説', videoId: 'rWA8gru78nk', startSec: 200, endSec: 260, instruction: '両膝を立てて揃えたまま、左右へワイパーのようにゆっくり倒して背中の張りを解きます。' },
+      { id: 'L11', posture: 'supine', tiers: [10, 15, 20], phase: 3, title: '仰向けワニのポーズ・背骨ツイスト（左右）', muscle: '広背筋・腰背部', channel: '専門解説', videoId: '8YinOZbYfzQ', startSec: 150, endSec: 210, instruction: '片膝を反対側へ倒して背骨を優しくひねり、反対の腕は肩の高さへ広げて深呼吸します。' },
+      { id: 'L12', posture: 'supine', tiers: [15, 20], phase: 3, title: '両膝抱え込み・背中＆脊柱ゆらし', muscle: '広背筋・脊柱', channel: '専門解説', videoId: 'rWA8gru78nk', startSec: 120, endSec: 180, instruction: '両膝を胸に抱え込み、吐く息で太ももをお腹へ引き寄せて背骨全体を丸く緩めます。' },
+      { id: 'L13', posture: 'supine', tiers: [15, 20], phase: 3, title: '膝立てワイパー・腰背部の徹底ゆるめ', muscle: '脊柱・腰背部', channel: '専門解説', videoId: 'rWA8gru78nk', startSec: 200, endSec: 260, instruction: '両膝を立てて揃えたまま、左右へワイパーのようにゆっくり倒して背中の張りを解きます。' },
+      { id: 'L14', posture: 'supine', tiers: [20], phase: 3, title: 'PNF理論・仰向け背中5秒プレス＆脱力', muscle: '広背筋・背中', channel: '専門解説', videoId: 'RrgBgiIuNFE', startSec: 140, endSec: 200, instruction: '背中と後頭部で5秒だけ軽くマットレスを押し、フッと力を抜いて深層筋を弛緩させます。' },
 
-      // Phase 4: 僧帽筋・自律神経リラックス
-      { id: 'L15', posture: 'supine', tiers: [10, 15, 20], phase: 4, title: 'ベッドで自律神経を整える静かな呼吸', muscle: '自律神経・僧帽筋', channel: 'リラックス系', videoId: '_qbBAVFGnzI', startSec: 240, endSec: 300, instruction: '手足を楽に投げ出し、手のひらを天井に向けて全身の重みをベッドに預けます。' },
-      { id: 'L16', posture: 'supine', tiers: [10, 15, 20], phase: 4, title: '4-7-8呼吸法・入眠クールダウン', muscle: '自律神経・胸郭', channel: 'リラックス系', videoId: 'pwQUNwuFr4A', startSec: 120, endSec: 180, instruction: '鼻から4秒吸い、ゆっくり長く吐き切ることで副交感神経を優位にします。' },
-      { id: 'L17', posture: 'supine', tiers: [15, 20], phase: 4, title: 'B-Flow式・就寝前シャバーサナ脱力', muscle: '全身・自律神経', channel: 'B-Flow Mariko', videoId: 'EYqPH91q5nE', startSec: 490, endSec: 550, instruction: '眉間・奥歯・首・肩・背中がマットレスに溶け込むように沈んでいくのを感じます。' },
+      // Phase 4: 僧帽筋・自律神経リラックス（EYqPH91q5nE を連続配置）
+      { id: 'L15', posture: 'supine', tiers: [10, 15, 20], phase: 4, title: 'B-Flow式・ベッドで自律神経を整える呼吸', muscle: '自律神経・僧帽筋', channel: 'B-Flow Mariko', videoId: 'EYqPH91q5nE', startSec: 410, endSec: 470, instruction: '手足を楽に投げ出し、手のひらを天井に向けて全身の重みをベッドに預けます。' },
+      { id: 'L16', posture: 'supine', tiers: [10, 15, 20], phase: 4, title: 'B-Flow式・就寝前シャバーサナ脱力', muscle: '全身・自律神経', channel: 'B-Flow Mariko', videoId: 'EYqPH91q5nE', startSec: 490, endSec: 550, instruction: '眉間・奥歯・首・肩・背中がマットレスに溶け込むように沈んでいくのを感じます。' },
+      { id: 'L17', posture: 'supine', tiers: [15, 20], phase: 4, title: '4-7-8呼吸法・入眠クールダウン', muscle: '自律神経・胸郭', channel: 'リラックス系', videoId: 'pwQUNwuFr4A', startSec: 120, endSec: 180, instruction: '鼻から4秒吸い、ゆっくり長く吐き切ることで副交感神経を優位にします。' },
       { id: 'L18', posture: 'supine', tiers: [20], phase: 4, title: '布団の上で仕上げ・深い休息のロング呼吸', muscle: '自律神経', channel: 'リラックス系', videoId: 'qWtbc0t9NkQ', startSec: 360, endSec: 420, instruction: '20分コース完了です。自然な呼吸に身を委ね、そのままゆっくりお休みください。' },
     ];
 
     // =========================================================================
-    // 2. 状態管理（localStorage連携）
+    // 2. 状態管理（localStorage連携 + 同一動画ID管理 + 200msポーリング）
     // =========================================================================
     let segments = loadSegmentsFromStorage();
     let currentPosture = 'seated'; // 'seated' | 'supine'
@@ -426,12 +430,12 @@
 
     let ytPlayer = null;
     let ytReady = false;
+    let loadedVideoId = null;
     let isPlaying = false;
     let inInterval = false;
     let intervalTimer = null;
     let intervalLeft = 5;
-    let animPhase = 0;
-
+    let monitorTimer = null;
     function loadSegmentsFromStorage() {
       const cloned = DEFAULT_SEGMENTS.map(s => ({ ...s }));
       try {
@@ -534,6 +538,7 @@
       const iframe = document.getElementById('yt-iframe');
       iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
       iframe.src = buildEmbedSrc(firstClip.videoId, firstClip.startSec, firstClip.endSec);
+      loadedVideoId = firstClip.videoId;
 
       if (typeof YT === 'undefined' || !YT.Player) return;
 
@@ -551,6 +556,10 @@
               hideErrorBanner();
               isPlaying = true;
               document.getElementById('btn-play-pause').textContent = '⏸ 一時停止';
+              startMonitor();
+            } else if (event.data === YT.PlayerState.BUFFERING) {
+              // シークバー操作時のバッファリングでも監視を止めず継続・再開
+              startMonitor();
             } else if (event.data === YT.PlayerState.PAUSED) {
               isPlaying = false;
               document.getElementById('btn-play-pause').textContent = '▶ 再開';
@@ -685,23 +694,39 @@
 
       if (ytReady && ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
         try {
-          if (autoPlay) {
-            ytPlayer.loadVideoById({
-              videoId: seg.videoId,
-              startSeconds: seg.startSec,
-              endSeconds: seg.endSec
-            });
-            isPlaying = true;
-            document.getElementById('btn-play-pause').textContent = '⏸ 一時停止';
+          // 同一動画IDなら loadVideoById せず seekTo で移動（広告トリガーを大幅に軽減）
+          if (loadedVideoId === seg.videoId && typeof ytPlayer.seekTo === 'function') {
+            ytPlayer.seekTo(seg.startSec, true);
+            if (autoPlay) {
+              ytPlayer.playVideo();
+              isPlaying = true;
+              document.getElementById('btn-play-pause').textContent = '⏸ 一時停止';
+            } else {
+              ytPlayer.pauseVideo();
+              isPlaying = false;
+              document.getElementById('btn-play-pause').textContent = '▶ 再生';
+            }
           } else {
-            ytPlayer.cueVideoById({
-              videoId: seg.videoId,
-              startSeconds: seg.startSec,
-              endSeconds: seg.endSec
-            });
-            isPlaying = false;
-            document.getElementById('btn-play-pause').textContent = '▶ 再生';
+            loadedVideoId = seg.videoId;
+            if (autoPlay) {
+              ytPlayer.loadVideoById({
+                videoId: seg.videoId,
+                startSeconds: seg.startSec,
+                endSeconds: seg.endSec
+              });
+              isPlaying = true;
+              document.getElementById('btn-play-pause').textContent = '⏸ 一時停止';
+            } else {
+              ytPlayer.cueVideoById({
+                videoId: seg.videoId,
+                startSeconds: seg.startSec,
+                endSeconds: seg.endSec
+              });
+              isPlaying = false;
+              document.getElementById('btn-play-pause').textContent = '▶ 再生';
+            }
           }
+          startMonitor();
         } catch (e) {
           showErrorBanner('API');
         }
@@ -709,13 +734,18 @@
         // API未準備時はiframeのsrcを直接更新
         const iframe = document.getElementById('yt-iframe');
         if (iframe) {
+          loadedVideoId = seg.videoId;
           iframe.src = buildEmbedSrc(seg.videoId, seg.startSec, seg.endSec);
         }
       }
     }
 
     function handleClipComplete() {
+      stopMonitor();
       if (!document.getElementById('chk-auto-advance').checked) {
+        if (ytReady && ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
+          try { ytPlayer.pauseVideo(); } catch (e) {}
+        }
         isPlaying = false;
         document.getElementById('btn-play-pause').textContent = '▶ もう一度';
         return;
@@ -723,6 +753,9 @@
       if (currentIndex + 1 < activePlaylist.length) {
         startIntervalOverlay();
       } else {
+        if (ytReady && ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
+          try { ytPlayer.pauseVideo(); } catch (e) {}
+        }
         isPlaying = false;
         document.getElementById('btn-play-pause').textContent = '🎉 完了・最初から';
         showToast('コース完了！お疲れさまでした🌿');
@@ -763,153 +796,44 @@
     }
 
     // =========================================================================
-    // 5. 2D姿勢シルエット＆4秒吸う/8秒吐く呼吸リング Canvas + 再生監視ループ
+    // 5. 200msポーリングによる確実な終了秒監視＆残り時間リアルタイム再計算
     // =========================================================================
-    const hudCanvas = document.getElementById('hudGuideCanvas');
-    const hudCtx = hudCanvas.getContext('2d');
-
-    function resizeHudCanvas() {
-      const rect = hudCanvas.parentElement.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0) {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        hudCanvas.width = Math.floor(rect.width * dpr);
-        hudCanvas.height = Math.floor(rect.height * dpr);
-        hudCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-    }
-    window.addEventListener('resize', resizeHudCanvas);
-    resizeHudCanvas();
-
-    function drawHud(now) {
-      const rect = hudCanvas.parentElement.getBoundingClientRect();
-      const w = rect.width;
-      const h = rect.height;
-      hudCtx.clearRect(0, 0, w, h);
-
-      // 12秒周期（4秒吸う + 8秒吐く）
-      const cycleSec = (now / 1000) % 12;
-      const isInhale = cycleSec < 4;
-      const breathProg = isInhale ? (cycleSec / 4) : (1 - (cycleSec - 4) / 8);
-      const motionWave = Math.sin(now / 700);
-
-      // 左側：ミニマル2D姿勢シルエット（椅子座位 or ベッド仰向け）
-      const cx = w * 0.28;
-      const cy = h * 0.56;
-      hudCtx.lineCap = 'round';
-      hudCtx.lineJoin = 'round';
-
-      if (currentPosture === 'seated') {
-        // 椅子
-        hudCtx.strokeStyle = '#475569';
-        hudCtx.lineWidth = 3;
-        hudCtx.beginPath();
-        hudCtx.moveTo(cx - 20, cy - 16);
-        hudCtx.lineTo(cx - 20, cy + 16);
-        hudCtx.lineTo(cx + 18, cy + 16);
-        hudCtx.moveTo(cx - 14, cy + 16);
-        hudCtx.lineTo(cx - 14, cy + 32);
-        hudCtx.moveTo(cx + 12, cy + 16);
-        hudCtx.lineTo(cx + 12, cy + 32);
-        hudCtx.stroke();
-
-        // 座位シルエット
-        hudCtx.strokeStyle = '#E2E8F0';
-        hudCtx.lineWidth = 4.5;
-        hudCtx.beginPath();
-        hudCtx.moveTo(cx - 6, cy + 12);
-        hudCtx.lineTo(cx - 6, cy - 14);
-        hudCtx.moveTo(cx - 6, cy + 12);
-        hudCtx.lineTo(cx + 16, cy + 12);
-        hudCtx.lineTo(cx + 20, cy + 30);
-        hudCtx.stroke();
-
-        // 頭（ゆっくり傾く）
-        const hx = cx - 6 + motionWave * 4;
-        const hy = cy - 26;
-        hudCtx.fillStyle = '#F8FAFC';
-        hudCtx.beginPath();
-        hudCtx.arc(hx, hy, 7, 0, Math.PI * 2);
-        hudCtx.fill();
-
-        // コーラル筋肉ハイライト
-        hudCtx.fillStyle = 'rgba(217, 107, 67, 0.75)';
-        hudCtx.beginPath();
-        hudCtx.arc(cx - 10, cy - 14, 7 + Math.abs(motionWave) * 2, 0, Math.PI * 2);
-        hudCtx.fill();
-      } else {
-        // ベッド・布団
-        hudCtx.fillStyle = '#334155';
-        hudCtx.beginPath();
-        hudCtx.roundRect(cx - 40, cy + 14, 80, 10, 4);
-        hudCtx.fill();
-
-        // 仰向けシルエット
-        hudCtx.strokeStyle = '#E2E8F0';
-        hudCtx.lineWidth = 4.5;
-        hudCtx.beginPath();
-        hudCtx.moveTo(cx - 20, cy + 9);
-        hudCtx.lineTo(cx + 8, cy + 9);
-        hudCtx.lineTo(cx + 22, cy - 4);
-        hudCtx.lineTo(cx + 34, cy + 9);
-        hudCtx.stroke();
-
-        // 頭
-        hudCtx.fillStyle = '#F8FAFC';
-        hudCtx.beginPath();
-        hudCtx.arc(cx - 29, cy + 7, 6.5, 0, Math.PI * 2);
-        hudCtx.fill();
-
-        // コーラル筋肉ハイライト（背中・肩）
-        hudCtx.fillStyle = 'rgba(217, 107, 67, 0.75)';
-        hudCtx.beginPath();
-        hudCtx.ellipse(cx - 8, cy + 8, 12, 5 + Math.abs(motionWave) * 1.5, 0, 0, Math.PI * 2);
-        hudCtx.fill();
-      }
-
-      // 右側：4秒吸う / 8秒吐く 呼吸リング
-      const bx = w * 0.74;
-      const by = h * 0.5;
-      const radius = 18 + breathProg * 12;
-
-      hudCtx.beginPath();
-      hudCtx.arc(bx, by, 30, 0, Math.PI * 2);
-      hudCtx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
-      hudCtx.lineWidth = 3;
-      hudCtx.stroke();
-
-      hudCtx.beginPath();
-      hudCtx.arc(bx, by, radius, 0, Math.PI * 2);
-      hudCtx.strokeStyle = isInhale ? '#5EEAD4' : '#D96B43';
-      hudCtx.lineWidth = 3.5;
-      hudCtx.stroke();
-
-      hudCtx.fillStyle = '#FFFFFF';
-      hudCtx.font = 'bold 11px "Noto Sans JP", sans-serif';
-      hudCtx.textAlign = 'center';
-      hudCtx.fillText(isInhale ? '吸う' : '吐く', bx, by + 4);
+    function startMonitor() {
+      if (monitorTimer) return;
+      monitorTimer = setInterval(checkPlaybackProgress, 200);
     }
 
-    function mainLoop(now) {
+    function stopMonitor() {
+      if (monitorTimer) {
+        clearInterval(monitorTimer);
+        monitorTimer = null;
+      }
+    }
+
+    function checkPlaybackProgress() {
       const seg = activePlaylist[currentIndex];
-      if (seg) {
+      if (!seg || inInterval || !ytReady || !ytPlayer || typeof ytPlayer.getCurrentTime !== 'function') return;
+
+      try {
+        const state = typeof ytPlayer.getPlayerState === 'function' ? ytPlayer.getPlayerState() : -1;
+        const cur = ytPlayer.getCurrentTime();
         const dur = Math.max(1, seg.endSec - seg.startSec);
-        if (ytReady && ytPlayer && typeof ytPlayer.getCurrentTime === 'function' && isPlaying && !inInterval) {
-          try {
-            const cur = ytPlayer.getCurrentTime();
-            if (cur >= seg.endSec - 0.15) {
-              handleClipComplete();
-            } else {
-              const elapsed = Math.max(0, cur - seg.startSec);
-              const rem = Math.max(0, dur - elapsed);
-              const pct = Math.min(100, (elapsed / dur) * 100);
-              document.getElementById('clip-remaining-sec').textContent = rem.toFixed(1);
-              document.getElementById('clip-progress-bar').style.width = `${pct}%`;
-            }
-          } catch (e) {}
+
+        // シークバー操作後も常に endSec - getCurrentTime() で残り時間を動的再計算
+        const rem = Math.max(0, seg.endSec - cur);
+        const elapsed = Math.max(0, cur - seg.startSec);
+        const pct = Math.min(100, (elapsed / dur) * 100);
+
+        document.getElementById('clip-remaining-sec').textContent = rem.toFixed(1);
+        document.getElementById('clip-progress-bar').style.width = `${pct}%`;
+
+        // 再生中に終了秒へ到達したら即座に停止・次区間へ遷移
+        if (state === YT.PlayerState.PLAYING && cur >= seg.endSec - 0.15) {
+          handleClipComplete();
         }
+      } catch (e) {
+        // プレーヤー未準備時はスキップ
       }
-      drawHud(now);
-      requestAnimationFrame(mainLoop);
     }
 
     // =========================================================================
@@ -1094,7 +1018,7 @@
 
     // 初期起動
     buildPlaylist();
-    requestAnimationFrame(mainLoop);
+    startMonitor();
   </script>
 </body>
 </html>
