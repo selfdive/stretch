@@ -179,27 +179,35 @@
             <label class="block text-xs font-bold text-muted tracking-wider">2. コース（種目数）</label>
             <span id="course-total-summary" class="text-xs font-medium text-sage tabular-nums">全3種目・約3分48秒</span>
           </div>
-          <div class="grid grid-cols-3 gap-2" role="group" aria-label="コース選択">
+          <div class="grid grid-cols-4 gap-1.5" role="group" aria-label="コース選択">
             <button
               type="button"
               data-course="quick"
-              class="course-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-medium border transition bg-linen text-ink border-sand hover:border-sage"
+              class="course-btn py-2.5 px-1.5 rounded-xl text-xs sm:text-sm font-medium border transition bg-linen text-ink border-sand hover:border-sage"
             >
               Quick
             </button>
             <button
               type="button"
               data-course="standard"
-              class="course-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border transition bg-sage text-white border-sage"
+              class="course-btn py-2.5 px-1.5 rounded-xl text-xs sm:text-sm font-bold border transition bg-sage text-white border-sage"
             >
               Standard
             </button>
             <button
               type="button"
               data-course="premium"
-              class="course-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-medium border transition bg-linen text-ink border-sand hover:border-sage"
+              class="course-btn py-2.5 px-1.5 rounded-xl text-xs sm:text-sm font-medium border transition bg-linen text-ink border-sand hover:border-sage"
             >
               Premium
+            </button>
+            <button
+              type="button"
+              data-course="all"
+              class="course-btn py-2.5 px-1.5 rounded-xl text-xs sm:text-sm font-medium border transition bg-linen text-ink border-sand hover:border-sage"
+              title="登録されている全種目を一度に確認・実施"
+            >
+              All
             </button>
           </div>
         </div>
@@ -979,9 +987,32 @@
     // 6. プレイリスト構築 ＆ UI同期
     // =========================================================================
     function rebuildPlaylist(preserveId = null) {
-      const ids = (COURSE_SEQUENCES[state.posture] &&
-                   COURSE_SEQUENCES[state.posture][state.muscle] &&
-                   COURSE_SEQUENCES[state.posture][state.muscle][state.course]) || [];
+      let ids = [];
+
+      if (state.course === 'all') {
+        // 「All（全種目）」選択時は、選択中の姿勢（および部位）に該当する全種目を動画ID順に並べて抽出
+        const candidates = DEFAULT_SEGMENTS
+          .filter(item => item.posture === state.posture && (state.muscle === 'all' || item.muscle === state.muscle))
+          .map(item => segmentMap[item.id])
+          .filter(Boolean);
+
+        // 同じ動画IDが連続するようにグルーピングして並べ替え
+        const groupedByVideo = [];
+        const seenVideoIds = [];
+        candidates.forEach(seg => {
+          if (!seenVideoIds.includes(seg.videoId)) {
+            seenVideoIds.push(seg.videoId);
+          }
+        });
+        seenVideoIds.forEach(vid => {
+          candidates.filter(seg => seg.videoId === vid).forEach(seg => groupedByVideo.push(seg));
+        });
+        ids = groupedByVideo.map(seg => seg.id);
+      } else {
+        ids = (COURSE_SEQUENCES[state.posture] &&
+               COURSE_SEQUENCES[state.posture][state.muscle] &&
+               COURSE_SEQUENCES[state.posture][state.muscle][state.course]) || [];
+      }
 
       state.playlist = ids.map(id => segmentMap[id]).filter(Boolean);
 
@@ -1268,13 +1299,13 @@
       setupBraveButton();
       rebuildPlaylist();
 
-      // 姿勢切替
-      document.querySelectorAll('.posture-btn').forEach(btn => {
+      // コース切替（Quick / Standard / Premium / All）
+      document.querySelectorAll('.course-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          state.posture = btn.dataset.posture;
-          document.querySelectorAll('.posture-btn').forEach(b => {
-            const active = b.dataset.posture === state.posture;
-            b.className = `posture-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm border transition flex items-center justify-center gap-1.5 ${
+          state.course = btn.dataset.course;
+          document.querySelectorAll('.course-btn').forEach(b => {
+            const active = b.dataset.course === state.course;
+            b.className = `course-btn py-2.5 px-1.5 rounded-xl text-xs sm:text-sm border transition ${
               active ? 'font-bold bg-sage text-white border-sage' : 'font-medium bg-linen text-ink border-sand hover:border-sage'
             }`;
           });
