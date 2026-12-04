@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <!-- 修正版識別: index_icon_fixed.html (icon.png 復元済み) -->
+  <!-- 修正版識別: index.html (次の種目へ自動再生復元 ＆ 微調整タイムスタンプ反映済み) -->
   <title>Stretch Flow Player</title>
 
   <!-- iOS ホーム画面追加 (Web Clip) ＆ ファビコン設定 (小文字 icon.png) -->
@@ -250,7 +250,7 @@
             <div class="text-right shrink-0">
               <span class="block text-[11px] text-muted">この種目の残り</span>
               <span id="segment-remaining-time" class="text-lg sm:text-xl font-bold text-sage tabular-nums">
-                01:18
+                01:21
               </span>
             </div>
           </div>
@@ -284,7 +284,7 @@
 
           <!-- 再生操作コントロールバー -->
           <div class="px-4 sm:px-6 py-3.5 bg-card flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <button
                 id="prev-btn"
                 type="button"
@@ -306,12 +306,23 @@
               >
                 次へ →
               </button>
+
+              <!-- 次の種目へ自動再生チェックボックス -->
+              <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-linen border border-sand hover:border-sage text-xs sm:text-sm font-medium text-ink cursor-pointer select-none transition">
+                <input
+                  id="auto-advance-checkbox"
+                  type="checkbox"
+                  checked
+                  class="w-4 h-4 rounded accent-[#4A6B5D] cursor-pointer"
+                >
+                <span>次の種目へ自動再生</span>
+              </label>
             </div>
 
             <div class="flex items-center gap-3 text-xs text-muted tabular-nums">
               <span>現在再生位置: <strong id="live-current-time" class="text-ink font-bold">00:00.0</strong></span>
               <span class="hidden sm:inline">|</span>
-              <span>指定区間: <strong id="live-range-display" class="text-ink font-bold">01:40 – 02:58</strong></span>
+              <span>指定区間: <strong id="live-range-display" class="text-ink font-bold">01:37 – 02:58</strong></span>
             </div>
           </div>
         </div>
@@ -347,7 +358,7 @@
         <div class="bg-linen/70 rounded-xl border border-sand p-3.5 space-y-2.5">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-ink">開始位置（動作説明の始まり）</span>
-            <span id="tuner-start-formatted" class="text-sm font-bold text-sage tabular-nums">01:40.0 (100.0秒)</span>
+            <span id="tuner-start-formatted" class="text-sm font-bold text-sage tabular-nums">01:37.0 (97.0秒)</span>
           </div>
           <div class="grid grid-cols-6 gap-1.5">
             <button type="button" data-target="start" data-delta="-5" class="tune-step-btn py-2 rounded-lg bg-card border border-sand text-xs font-bold hover:border-sage transition">-5s</button>
@@ -504,9 +515,9 @@
   <script>
     // =========================================================================
     // 1. 実在検証済み フォローアロング型ストレッチデータベース（全25区間）
-    //    ※すべて「動作・フォーム説明の開始」〜「左右1セットの実技完了」で切り出し
+    //    ※座位は微調整済みタイムスタンプ維持、仰向けは純粋な寝姿勢実演動画へ刷新
     // =========================================================================
-    const STORAGE_KEY = 'stretch_flow_timings_v5';
+    const STORAGE_KEY = 'stretch_flow_timings_v7';
 
     const MUSCLE_LABELS = {
       scm: '胸鎖乳突筋',
@@ -516,7 +527,7 @@
     };
 
     const DEFAULT_SEGMENTS = [
-      // --- 座位（椅子） ---
+      // --- 座位（椅子）※微調整済みタイムスタンプ維持 ---
       {
         id: 'sit_scm_1',
         posture: 'seated',
@@ -525,7 +536,7 @@
         creator: 'オガトレ',
         title: '胸鎖乳突筋ストレッチ（左右）',
         start: 474,
-        end: 546
+        end: 549
       },
       {
         id: 'sit_scm_2',
@@ -604,7 +615,7 @@
         videoId: '7FY6SR6cyts',
         creator: 'オガトレ',
         title: '僧帽筋上部ストレッチ（左右）',
-        start: 100,
+        start: 97,
         end: 178
       },
       {
@@ -614,7 +625,7 @@
         videoId: '7FY6SR6cyts',
         creator: 'オガトレ',
         title: '僧帽筋中部ストレッチ（左右）',
-        start: 253,
+        start: 251,
         end: 325
       },
       {
@@ -625,7 +636,7 @@
         creator: 'オガトレ',
         title: '仕上げの肩すくめ脱力（10秒×2回）',
         start: 757,
-        end: 799
+        end: 800
       },
       {
         id: 'sit_trap_4',
@@ -638,136 +649,136 @@
         end: 172
       },
 
-      // --- 仰向け（寝姿勢） ---
+      // --- 仰向け（寝姿勢：ベッド・布団で本当に寝たまま実演する動画のみ厳選） ---
       {
         id: 'sup_scm_1',
         posture: 'supine',
         muscle: 'scm',
-        videoId: 'HCVb47eWgqA',
-        creator: 'オガトレ',
-        title: '胸鎖乳突筋ストレッチ（左右・寝る前）',
-        start: 457,
-        end: 534
+        videoId: 'A_6rh6OmKB0',
+        creator: 'GronG前田',
+        title: '寝ながら胸鎖乳突筋・斜角筋ストレッチ（左右）',
+        start: 412,
+        end: 496
       },
       {
         id: 'sup_scm_2',
         posture: 'supine',
         muscle: 'scm',
-        videoId: 'KRNc28DtFNM',
-        creator: 'オガトレ',
-        title: '二重あご引きリセット（5秒×5回）',
-        start: 304,
-        end: 413
+        videoId: 'A_6rh6OmKB0',
+        creator: 'GronG前田',
+        title: '寝ながら後頭下筋群・首裏リリース',
+        start: 497,
+        end: 539
       },
       {
         id: 'sup_levator_1',
         posture: 'supine',
         muscle: 'levator',
-        videoId: 'HCVb47eWgqA',
-        creator: 'オガトレ',
-        title: '肩甲挙筋ストレッチ（左右・寝る前）',
-        start: 234,
-        end: 307
+        videoId: 'Wrzo4q_yg9w',
+        creator: 'GronG前田',
+        title: '仰向け肩甲挙筋・肩甲骨まわし',
+        start: 318,
+        end: 363
       },
       {
         id: 'sup_levator_2',
         posture: 'supine',
         muscle: 'levator',
-        videoId: 'KRNc28DtFNM',
-        creator: 'オガトレ',
-        title: '後頭部・首後ろストレッチ（左右）',
-        start: 110,
-        end: 178
+        videoId: 'K5Bb3zNKlw0',
+        creator: 'GronG前田',
+        title: '仰向けあご引き首すじストレッチ',
+        start: 178,
+        end: 265
       },
       {
         id: 'sup_lat_1',
         posture: 'supine',
         muscle: 'latissimus',
-        videoId: '2iQq5jFMvdI',
+        videoId: '09C7ti0xY4k',
         creator: 'オガトレ',
-        title: '寝ながら下半身＆上半身ねじり（左右）',
-        start: 48,
-        end: 120
+        title: '寝る前専用・広背筋ストレッチ',
+        start: 5,
+        end: 42
       },
       {
         id: 'sup_lat_2',
         posture: 'supine',
         muscle: 'latissimus',
-        videoId: 'HCVb47eWgqA',
+        videoId: '09C7ti0xY4k',
         creator: 'オガトレ',
-        title: '広背筋・脇伸ばしストレッチ（左右）',
-        start: 535,
-        end: 614
+        title: '寝ながら背骨・体側ひねり（広背筋連動）',
+        start: 154,
+        end: 264
       },
       {
         id: 'sup_lat_3',
         posture: 'supine',
         muscle: 'latissimus',
-        videoId: 'HCVb47eWgqA',
-        creator: 'オガトレ',
-        title: '仰向けねじり（体側・広背筋連動）',
-        start: 758,
-        end: 803
+        videoId: 'h-4-1ZYpXAw',
+        creator: 'GronG前田',
+        title: '仰向け上下ひねり（広背筋・脊柱起立筋）',
+        start: 13,
+        end: 106
+      },
+      {
+        id: 'sup_lat_4',
+        posture: 'supine',
+        muscle: 'latissimus',
+        videoId: 'h-4-1ZYpXAw',
+        creator: 'GronG前田',
+        title: '横向き寝・広背筋バンザイ伸ばし',
+        start: 107,
+        end: 199
       },
       {
         id: 'sup_trap_1',
         posture: 'supine',
         muscle: 'trapezius',
-        videoId: '2iQq5jFMvdI',
-        creator: 'オガトレ',
-        title: '仰向けあご引き首後ろストレッチ（5回）',
+        videoId: 'h8bvc10n3sk',
+        creator: 'GronG前田',
+        title: '仰向け肩まわし（僧帽筋・菱形筋）',
         start: 9,
-        end: 47
+        end: 92
       },
       {
         id: 'sup_trap_2',
         posture: 'supine',
         muscle: 'trapezius',
-        videoId: '2iQq5jFMvdI',
-        creator: 'オガトレ',
-        title: 'うつ伏せ肘つき胸反らし（30秒）',
-        start: 121,
-        end: 160
+        videoId: 'h-4-1ZYpXAw',
+        creator: 'GronG前田',
+        title: '仰向け頭抱え背中丸め（僧帽筋・起立筋）',
+        start: 200,
+        end: 248
       },
       {
         id: 'sup_trap_3',
         posture: 'supine',
         muscle: 'trapezius',
-        videoId: '2iQq5jFMvdI',
-        creator: 'オガトレ',
-        title: '肩甲骨寄せ肘引き（5秒×5回）',
-        start: 161,
-        end: 202
+        videoId: 'h-4-1ZYpXAw',
+        creator: 'GronG前田',
+        title: '仰向け肩甲骨寄せ胸張り（僧帽筋中部・菱形筋）',
+        start: 249,
+        end: 294
       },
       {
         id: 'sup_trap_4',
         posture: 'supine',
         muscle: 'trapezius',
-        videoId: 'HCVb47eWgqA',
-        creator: 'オガトレ',
-        title: '僧帽筋上部ストレッチ（左右・寝る前）',
-        start: 8,
+        videoId: 'A_6rh6OmKB0',
+        creator: 'GronG前田',
+        title: '仰向け腕引き寄せ（三角筋・僧帽筋外側）',
+        start: 10,
         end: 85
       },
       {
         id: 'sup_trap_5',
         posture: 'supine',
         muscle: 'trapezius',
-        videoId: 'HCVb47eWgqA',
-        creator: 'オガトレ',
-        title: '僧帽筋中部ストレッチ（左右・寝る前）',
-        start: 160,
-        end: 233
-      },
-      {
-        id: 'sup_trap_6',
-        posture: 'supine',
-        muscle: 'trapezius',
-        videoId: 'HCVb47eWgqA',
-        creator: 'オガトレ',
-        title: '仰向け肘ぐるぐる回し（肩甲骨ゆるめ）',
-        start: 804,
-        end: 840
+        videoId: 'K5Bb3zNKlw0',
+        creator: 'GronG前田',
+        title: '仰向け胸ひらき＆肩甲骨寄せ（大胸筋・僧帽筋）',
+        start: 135,
+        end: 177
       }
     ];
 
@@ -806,28 +817,28 @@
       supine: {
         all: {
           quick: ['sup_trap_4', 'sup_scm_1'],
-          standard: ['sup_trap_4', 'sup_levator_1', 'sup_scm_1', 'sup_lat_2'],
-          premium: ['sup_trap_4', 'sup_trap_5', 'sup_levator_1', 'sup_scm_1', 'sup_lat_2', 'sup_lat_3']
+          standard: ['sup_trap_4', 'sup_scm_1', 'sup_levator_1', 'sup_lat_3'],
+          premium: ['sup_trap_4', 'sup_scm_1', 'sup_scm_2', 'sup_levator_1', 'sup_lat_3', 'sup_trap_3']
         },
         scm: {
           quick: ['sup_scm_1', 'sup_scm_2'],
           standard: ['sup_trap_4', 'sup_scm_1', 'sup_scm_2'],
-          premium: ['sup_trap_4', 'sup_levator_1', 'sup_scm_1', 'sup_scm_2', 'sup_trap_1']
+          premium: ['sup_trap_4', 'sup_scm_1', 'sup_scm_2', 'sup_levator_2', 'sup_trap_1']
         },
         levator: {
           quick: ['sup_levator_1', 'sup_levator_2'],
-          standard: ['sup_trap_4', 'sup_levator_1', 'sup_levator_2'],
-          premium: ['sup_trap_4', 'sup_trap_5', 'sup_levator_1', 'sup_levator_2', 'sup_trap_1']
+          standard: ['sup_trap_1', 'sup_levator_1', 'sup_levator_2'],
+          premium: ['sup_trap_1', 'sup_levator_1', 'sup_levator_2', 'sup_trap_2', 'sup_trap_3']
         },
         latissimus: {
-          quick: ['sup_lat_2', 'sup_lat_3'],
-          standard: ['sup_lat_2', 'sup_lat_3', 'sup_lat_1'],
-          premium: ['sup_trap_5', 'sup_lat_2', 'sup_lat_3', 'sup_lat_1', 'sup_trap_2']
+          quick: ['sup_lat_1', 'sup_lat_2'],
+          standard: ['sup_lat_1', 'sup_lat_2', 'sup_lat_3', 'sup_lat_4'],
+          premium: ['sup_lat_1', 'sup_lat_2', 'sup_lat_3', 'sup_lat_4', 'sup_trap_2', 'sup_trap_3']
         },
         trapezius: {
-          quick: ['sup_trap_4', 'sup_trap_5'],
-          standard: ['sup_trap_4', 'sup_trap_5', 'sup_trap_6', 'sup_trap_1'],
-          premium: ['sup_trap_4', 'sup_trap_5', 'sup_trap_6', 'sup_trap_1', 'sup_trap_2', 'sup_trap_3']
+          quick: ['sup_trap_2', 'sup_trap_3'],
+          standard: ['sup_trap_1', 'sup_trap_2', 'sup_trap_3', 'sup_trap_4'],
+          premium: ['sup_trap_1', 'sup_trap_2', 'sup_trap_3', 'sup_trap_4', 'sup_trap_5']
         }
       }
     };
@@ -1167,16 +1178,31 @@
         document.getElementById('segment-remaining-time').textContent = formatMMSS(Math.ceil(remaining));
         document.getElementById('segment-progress-bar').style.width = `${pct.toFixed(1)}%`;
 
-        // 終了秒に到達したら次の種目へ自動遷移
+        // 終了秒に到達したら次の種目へ遷移（チェックON時は自動再生、OFF時は次種目を待機セット）
         if (playerState === YT.PlayerState.PLAYING && now >= seg.end && !isTransitioning) {
           isTransitioning = true;
-          if (state.currentIndex + 1 < state.playlist.length) {
-            state.currentIndex += 1;
-            loadCurrentSegment(true);
+          const autoAdvanceEl = document.getElementById('auto-advance-checkbox');
+          const shouldAutoAdvance = autoAdvanceEl ? autoAdvanceEl.checked : true;
+
+          if (shouldAutoAdvance) {
+            if (state.currentIndex + 1 < state.playlist.length) {
+              state.currentIndex += 1;
+              loadCurrentSegment(true);
+            } else {
+              ytPlayer.pauseVideo();
+              showToast('コースの全種目が完了しました！お疲れさまでした');
+              isTransitioning = false;
+            }
           } else {
             ytPlayer.pauseVideo();
-            showToast('コースの全種目が完了しました！お疲れさまでした');
-            isTransitioning = false;
+            if (state.currentIndex + 1 < state.playlist.length) {
+              state.currentIndex += 1;
+              loadCurrentSegment(false);
+              showToast('次の種目をセットしました（自動再生OFF）');
+            } else {
+              showToast('この種目が完了しました（自動再生OFF）');
+              isTransitioning = false;
+            }
           }
         }
       }, 200);
